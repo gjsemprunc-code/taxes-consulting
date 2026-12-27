@@ -9,7 +9,7 @@ const SEC = {
   lista: { t: 'Lista de documentos', pag: 'lista', campos: [['titulo', 'Título', 'area'], ['texto', 'Introducción', 'area'], ['grupos', 'Documentos', 'area', 'Empieza la línea con ## para un grupo y con - para un documento. El PDF se crea con este texto']] },
   preguntas: { t: 'Preguntas', pag: 'inicio', ver: 'preguntas', uno: 'pregunta', nombre: 'pregunta', campos: [['pregunta', 'Pregunta', 'area'], ['respuesta', 'Respuesta', 'area']] },
   fechas: { t: 'Fechas fiscales', pag: 'inicio', ver: 'fechas', uno: 'fecha', nombre: 'nombre', campos: [['nombre', 'Qué vence'], ['quien', 'A quién afecta'], ['fecha', 'Fecha límite', 'date']] },
-  contacto: { t: 'Contacto y horario', pag: 'inicio', ver: 'contacto', campos: [[['florida', 'Teléfono Florida'], ['texas', 'Teléfono Texas']], ['correo', 'Correo'], ['direccion', 'Dirección', 'area'], [['abre', 'Lunes a viernes, abre', 'hora'], ['cierra', 'Cierra', 'hora']], [['sabAbre', 'Sábados, abre', 'hora'], ['sabCierra', 'Cierra', 'hora']], ['instagram', 'Instagram'], ['tiktok', 'TikTok']] },
+  contacto: { t: 'Contacto y horario', pag: 'inicio', ver: 'contacto', campos: [[['florida', 'Teléfono Florida'], ['texas', 'Teléfono Texas']], ['correo', 'Correo'], ['direccion', 'Dirección', 'area'], [['abre', 'Lunes a viernes, abre', 'hora'], ['cierra', 'Cierra', 'hora']], [['sabAbre', 'Sábados, abre', 'hora', 'Solo informa del horario. No se dan citas en sábado.'], ['sabCierra', 'Cierra', 'hora']], ['cerrados', 'Otros días sin citas', 'area', 'Uno por línea, con día/mes/año. Ejemplo: 24/12/2027 Nochebuena. Los fines de semana y los festivos federales ya están cerrados.'], ['instagram', 'Instagram'], ['tiktok', 'TikTok']] },
   colores: { t: 'Colores', pag: 'inicio', campos: [['principal', 'Color principal', 'color', 'Fondos oscuros y títulos'], ['acento', 'Color de botones', 'color', 'Usa tonos oscuros: el texto del botón es blanco']] },
   versiones: { t: 'Versiones' }
 };
@@ -80,7 +80,7 @@ const ACC = {
   usarfoto(b) { recordar(); poner(b.dataset.p2, b.dataset.v); pan.fotos = true; guardar(); panel(); },
   menu(b) { const o = b.closest('.top').classList.toggle('open'); b.setAttribute('aria-expanded', o); },
   servicio(b, n) { ui.servicio = n; cambiar('#app #v-servicios', servicios(S.publicado)); $(`.tabs [data-n="${n}"]`).focus({ preventScroll: true }); },
-  dia(b, n) { ui.dia = n; ui.hora = null; rehacerAgenda(); $(`.days [data-n="${n}"]`)?.focus({ preventScroll: true }); },
+  dia(b) { ui.dia = b.dataset.v; ui.hora = null; rehacerAgenda(); $(`.days [data-v="${ui.dia}"]`)?.focus({ preventScroll: true }); },
   hora(b, n) { ui.hora = n; rehacerAgenda(); $(`.hours [data-n="${n}"]`)?.focus({ preventScroll: true }); },
   otra() { ui.hecho = null; ui.hora = null; rehacerAgenda(); },
   elegir(b, n) { pan.sel[pan.sec] = lista()[n].id; panel(); $('.edit')?.scrollIntoView({ block: 'nearest' }); previa(true); },
@@ -119,7 +119,14 @@ document.addEventListener('change', e => {
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target, v = Object.fromEntries(new FormData(f)), cita = f.dataset.f === 'cita';
   if (f.dataset.f === 'boletin') { if (!S.suscritos.some(x => x.correo.toLowerCase() === v.correo.toLowerCase())) S.suscritos.unshift({ correo: v.correo, t: new Date().toLocaleDateString('es', { dateStyle: 'long' }) }); guardar(); f.reset(); return aviso('Correo apuntado. Es una versión de muestra: no se enviará nada.'); }
+  const mal = (n, t) => { const e = f.elements[n]; e.setCustomValidity(t); e.reportValidity(); e.addEventListener('input', () => e.setCustomValidity(''), { once: true }); };
+  for (const k in v) v[k] = v[k].trim();
+  if (v.nombre.length < 2) return mal('nombre', 'Escribe tu nombre.');
+  if (!/^\d{10,15}$/.test(digitos(v.tel))) return mal('tel', 'Escribe un teléfono con código de área, por ejemplo 954 555 0100.');
+  v.tel = v.tel.replace(/^\D*(\d{3})\D*(\d{3})\D*(\d{4})\D*$/, '+1 ($1) $2-$3'); // sin prefijo se entiende Estados Unidos
+  if (!cita && v.texto.length < 5) return mal('texto', 'Escribe tu mensaje.');
   if (cita && !f.dataset.c) return aviso('Elige una hora para tu cita.');
+  if (cita && ocupadas().includes(f.dataset.c)) { ui.hora = null; rehacerAgenda(); return aviso('Esa hora se acaba de ocupar. Elige otra.'); }
   S.solicitudes.unshift({ id: 'l' + Date.now().toString(36), nombre: v.nombre, correo: v.correo, tel: v.tel, texto: cita ? 'Reservó una consulta gratuita de 30 minutos.' : v.texto, cita: cita ? f.dataset.c : null, estado: 'Nueva', hace: 'Ahora' }); guardar();
   if (cita) { ui.hecho = f.dataset.c; ui.hora = null; rehacerAgenda(); } else { f.reset(); aviso('Versión de muestra: el mensaje no se ha enviado.'); }
 });

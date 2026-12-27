@@ -3,7 +3,7 @@ const $ = (s, r = document) => r.querySelector(s), copia = o => JSON.parse(JSON.
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LLAVE = 'cpirela-prototipo-2';
 let S = { borrador: copia(INICIAL), publicado: copia(INICIAL), versiones: [], solicitudes: copia(SOLICITUDES), suscritos: [], fotos: {} };
-const ui = { servicio: 0, dia: 0, hora: null, hecho: null, cat: '', todo: false }; // todo: la vista previa del panel también muestra borradores
+const ui = { servicio: 0, dia: '', hora: null, hecho: null, cat: '', todo: false }; // todo: la vista previa del panel también muestra borradores
 const guardar = () => { try { localStorage.setItem(LLAVE, JSON.stringify(S)); return true; } catch { aviso('No queda espacio en este navegador para guardar más fotos.'); return false; } };
 const digitos = t => String(t).replace(/\D/g, ''), tel = t => `<a href="tel:+${digitos(t)}">${esc(t)}</a>`;
 const wa = c => 'https://wa.me/' + digitos(c.contacto.florida);
@@ -123,17 +123,36 @@ ${pasos(s) ? `<section class="band path"><div class="in"><h2>Cómo lo hacemos</h
 ${dudas.length ? `<section class="band faq"><div class="in two"><h2>Preguntas sobre este servicio</h2><div>${acordeon(dudas)}</div></div></section>` : ''}` + agenda(c);
 }
 
-function dias(c) { // próximos días abiertos según el horario del panel
-  const k = c.contacto, r = [], d = hoy();
-  for (let i = 0; i < 21 && r.length < 6; i++) { d.setDate(d.getDate() + 1); const w = d.getDay(); if (!w || /^(0-1|11-25)$/.test(d.getMonth() + '-' + d.getDate())) continue; const [a, b] = w === 6 ? [+k.sabAbre, +k.sabCierra] : [+k.abre, +k.cierra]; if (b > a) r.push({ d: new Date(d), h: Array.from({ length: b - a }, (_, n) => a + n) }); }
+// Agenda: solo lunes a viernes. Se cierran los 11 festivos federales de EE. UU. y los días que Cristina añada en el panel.
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function festivos(a) {
+  const r = {}, fijo = (m, d, t) => { const x = new Date(a, m, d), w = x.getDay(); if (w === 6) x.setDate(d - 1); if (w === 0) x.setDate(d + 1); r[iso(x)] = t; }; // en fin de semana se guarda el viernes o el lunes
+  const enesimo = (m, w, n, t) => { const x = new Date(a, m, 1); x.setDate(1 + (w - x.getDay() + 7) % 7 + (n - 1) * 7); r[iso(x)] = t; };
+  fijo(0, 1, 'Año Nuevo'); enesimo(0, 1, 3, 'Día de Martin Luther King'); enesimo(1, 1, 3, 'Día de los Presidentes'); const m = new Date(a, 5, 0); m.setDate(m.getDate() - (m.getDay() + 6) % 7); r[iso(m)] = 'Memorial Day';
+  fijo(5, 19, 'Juneteenth'); fijo(6, 4, 'Día de la Independencia'); enesimo(8, 1, 1, 'Día del Trabajo'); enesimo(9, 1, 2, 'Día de Colón'); fijo(10, 11, 'Día de los Veteranos'); enesimo(10, 4, 4, 'Acción de Gracias'); fijo(11, 25, 'Navidad');
+  return r;
+}
+const claveCita = (d, h) => fmt(d, { day: 'numeric', month: 'long' }) + ', ' + hora(h);
+const ocupadas = () => S.solicitudes.filter(x => x.cita).map(x => x.cita);
+function dias(c) { // cuatro semanas completas desde mañana, con la fecha de Florida
+  const k = c.contacto, manana = fecha(new Date().toLocaleDateString('sv', { timeZone: 'America/New_York' })), r = []; manana.setDate(manana.getDate() + 1);
+  const d = new Date(manana); d.setDate(d.getDate() + (d.getDay() === 6 ? 2 : d.getDay() === 0 ? 1 : 1 - d.getDay()));
+  const a = d.getFullYear(), libres = { ...festivos(a), ...festivos(a + 1), ...festivos(a + 2) }, ocup = ocupadas(), n = Math.max(0, +k.cierra - +k.abre);
+  for (const l of (k.cerrados || '').split('\n')) { const m = l.match(/^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s*(.*)$/); if (m) libres[iso(new Date(+m[3], m[2] - 1, +m[1]))] = m[4] || 'Cerrado'; }
+  for (let i = 0; i < 28; i++, d.setDate(d.getDate() + 1)) {
+    const f = iso(d), w = d.getDay(), x = { f, d: new Date(d), h: [], no: w === 0 || w === 6 ? 'Sin citas en fin de semana' : libres[f] || (d < manana ? 'Ya no disponible' : '') };
+    if (!x.no) { x.h = Array.from({ length: n }, (_, j) => +k.abre + j).filter(h => !ocup.includes(claveCita(x.d, h))); if (!x.h.length) x.no = 'Completo'; }
+    if (w && w < 6 && libres[f]) x.fiesta = libres[f]; r.push(x);
+  }
   return r;
 }
 function agenda(c) {
-  const l = dias(c), dia = l[Math.min(ui.dia, l.length - 1)], ocup = S.solicitudes.filter(x => x.cita).map(x => x.cita), clave = h => fmt(dia.d, { day: 'numeric', month: 'long' }) + ', ' + hora(h);
+  const l = dias(c), dia = l.find(x => x.f === ui.dia && !x.no) || l.find(x => !x.no), fiestas = l.filter(x => x.fiesta), m = x => fmt(x.d, { month: 'long' });
   return `<section class="band book" id="cita"><div class="in two"><div><h2>Reserva tu consulta gratuita</h2><p class="lead">30 minutos con Cristina por Google Meet. Cuéntanos tu caso y sal con los siguientes pasos claros.</p>${foto('img/cristina-retrato.jpg', 'Cristina Pirela', 'retrato')}</div>
-<div class="card">${ui.hecho ? `<div class="done"><h3>Cita de prueba registrada</h3><p>${esc(ui.hecho)}, hora de Florida. Esta es una versión de muestra: la reserva no se ha enviado.</p></div><button class="btn line" data-a="otra">Hacer otra reserva</button>` : !dia ? '<p>No hay horas disponibles. Escríbenos por WhatsApp.</p>' : `<div class="pick days" role="group" aria-label="Día">${l.map((x, n) => `<button data-a="dia" data-n="${n}" aria-pressed="${x === dia}">${fmt(x.d, { weekday: 'short' })}<b>${x.d.getDate()}</b>${fmt(x.d, { month: 'short' })}</button>`).join('')}</div>
-<div class="pick hours" role="group" aria-label="Hora">${dia.h.filter(h => !ocup.includes(clave(h))).map(h => `<button data-a="hora" data-n="${h}" aria-pressed="${h === ui.hora}">${hora(h)}</button>`).join('') || 'Este día está completo.'}</div><p class="note">Hora de Florida (ET). Versión de muestra: las reservas todavía no se envían.</p>
-<form class="fields" data-f="cita" data-c="${ui.hora == null ? '' : esc(clave(ui.hora))}"><label>Nombre<input id="c-nombre" name="nombre" required autocomplete="name"></label><label>Teléfono<input id="c-tel" name="tel" type="tel" required autocomplete="tel"></label><label class="wide">Correo<input id="c-correo" name="correo" type="email" required autocomplete="email"></label><button class="btn wide">Reservar</button></form>`}</div></div></section>`;
+<div class="card">${ui.hecho ? `<div class="done"><h3>Cita de prueba registrada</h3><p>${esc(ui.hecho)}, hora de Florida. Esta es una versión de muestra: la reserva no se ha enviado.</p></div><button class="btn line" data-a="otra">Hacer otra reserva</button>` : !dia ? '<p>No hay horas disponibles. Escríbenos por WhatsApp.</p>' : `<div><p class="mes">${m(l[0]) === m(l[27]) ? m(l[0]) : `${m(l[0])} y ${m(l[27])}`}</p><div class="sem" aria-hidden="true">${['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'].map(x => `<span>${x}</span>`).join('')}</div><div class="pick days" role="group" aria-label="Día">${l.map(x => `<button data-a="dia" data-v="${x.f}" aria-pressed="${x === dia}" aria-label="${fmt(x.d, { weekday: 'long', day: 'numeric', month: 'long' })}${x.no ? `, ${esc(x.no)}` : ''}"${x.no ? ` disabled title="${esc(x.no)}"` : ''}>${x.d.getDate()}</button>`).join('')}</div></div>
+<p class="note">Citas de lunes a viernes.${fiestas.length ? ` Cerrado por festivo: ${fiestas.map(x => `${fmt(x.d, { day: 'numeric', month: 'long' })} (${esc(x.fiesta)})`).join(', ')}.` : ''}</p>
+<div class="pick hours" role="group" aria-label="Hora del ${fmt(dia.d, { day: 'numeric', month: 'long' })}"><p>${fmt(dia.d, { weekday: 'long', day: 'numeric', month: 'long' })}</p>${dia.h.map(h => `<button data-a="hora" data-n="${h}" aria-pressed="${h === ui.hora}">${hora(h)}</button>`).join('')}</div><p class="note">Hora de Florida (ET). Versión de muestra: las reservas todavía no se envían.</p>
+<form class="fields" data-f="cita" data-c="${ui.hora == null ? '' : esc(claveCita(dia.d, ui.hora))}"><label>Nombre<input id="c-nombre" name="nombre" required autocomplete="name"></label><label>Teléfono<input id="c-tel" name="tel" type="tel" required autocomplete="tel"></label><label class="wide">Correo<input id="c-correo" name="correo" type="email" required autocomplete="email"></label><button class="btn wide">Reservar</button></form>`}</div></div></section>`;
 }
 const pie = c => { const k = c.contacto; return `<footer class="band foot" id="v-contacto"><div class="in"><div><p class="serif">CPirela Taxes & Consulting</p><p>${esc(k.direccion)}</p></div><div><b>Florida</b>${tel(k.florida)}<br><br><b>Texas</b>${tel(k.texas)}</div><div><b>Horario</b>Lunes a viernes<br>${hora(+k.abre)} a ${hora(+k.cierra)}<br>${+k.sabCierra > +k.sabAbre ? `Sábados<br>${hora(+k.sabAbre)} a ${hora(+k.sabCierra)}` : 'Sábados cerrado'}</div><div><b>Escríbenos</b><a href="mailto:${esc(k.correo)}">${esc(k.correo)}</a><br><a href="${url(k.instagram)}">Instagram</a><br><a href="${url(k.tiktok)}">TikTok</a></div><p class="legal">© ${new Date().getFullYear()} CPirela Taxes & Consulting, LLC. Versión de muestra en revisión.</p></div></footer>`; };
 
