@@ -90,6 +90,8 @@ a:hover>.cover .ft{scale:1.035}
 .mision{display:grid;grid-template-columns:1fr 1.1fr;gap:6cqi;align-items:center}.mision .values{grid-template-columns:1fr}.list h2 a{text-decoration:none}.list h2 a:hover{text-decoration:underline}.list .tick{margin:16px 0 22px}
 .site .btn.line{white-space:nowrap}
 .faq .two{grid-template-rows:auto 1fr;row-gap:32px}.faq .two>:nth-child(2){grid-area:1/2/span 2}.ask{align-self:start;max-width:380px;background:var(--mist);border-radius:20px;overflow:hidden}.ask .ft{aspect-ratio:2/1;border-radius:0}.ask>div{padding:24px 26px 28px}.ask h3{font:500 23px/1.25 Besley,serif}.faq .ask p{color:var(--mut);margin:8px 0 20px;padding:0}.ask .btn{background:var(--deep)}
+.izq{display:flex;flex-direction:column;gap:32px}.empieza{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:start;gap:18px;background:var(--rose);border-radius:20px;padding:26px 30px}.empieza h3{font:500 27px/1.25 Besley,serif}.empieza .btn{background:var(--deep)}
+.empieza ol{counter-reset:p;display:grid;gap:14px;font-size:17px}.empieza li{counter-increment:p;display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:center}.empieza li::before{content:counter(p);width:28px;height:28px;border-radius:50%;background:#fff;color:#7a4134;font-weight:600;font-size:15px;display:grid;place-items:center}
 @container(max-width:760px){
  .top img{height:46px}.menu{display:block;margin-left:auto;background:none;border:1.5px solid var(--line);border-radius:999px;min-height:44px;padding:0 18px}
  .top nav{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;flex-direction:column;gap:0;padding:8px 20px 20px;box-shadow:0 14px 20px #0002}.top.open nav{display:flex}.top .btn{display:none}
@@ -117,3 +119,4 @@ a:hover>.cover .ft{scale:1.035}
 /* Un texto que se deja vacío en el panel no ocupa sitio */
 .site :is(h1,h2,h3,p,a,b,li):empty{display:none}
 @container(max-width:760px){.faq .two{grid-template-rows:none}.faq .two>:nth-child(2){grid-area:auto}.ask{max-width:none}}
+@container(max-width:760px){.izq{display:contents}.empieza{order:2}} /* en el móvil va después de la ficha del servicio */
