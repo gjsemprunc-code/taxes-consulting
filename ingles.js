@@ -455,10 +455,7 @@ const inglesInicial = (s, k, v) => { const l = EN_TEXTOS[s]?.[k]; return l ? l.m
 function conIngles(c) {
   // Contenido guardado antes de que existieran estos campos: se completa con los textos iniciales.
   c.contacto.whatsapp ??= c.contacto.florida;
-<<<<<<< HEAD
   for (const x in RECORTE) { const [s, k] = x.split('.'); c[s] ??= {}; for (const o of Array.isArray(c[s]) ? c[s] : [c[s]]) { if (INICIAL[s][k]) o[k] ??= INICIAL[s][k]; encuadrar(o, k); } }
-=======
->>>>>>> 88f5eec7cb53b235a80ef5bc0c601c1d42cfc32b
   for (const s of ['portada', 'contacto', ...Object.keys(TEXTOS)]) { c[s] ??= {}; for (const k in INICIAL[s]) if (k !== 'en') c[s][k] ??= INICIAL[s][k]; }
   for (const s in TEXTOS) { c[s].en ??= {}; for (const [k, , t, v] of camposDe(s)) if (!esFoto(t)) c[s].en[k] ??= inglesInicial(s, k, v); }
   for (const s in CONTENIDO_EN) {
