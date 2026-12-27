@@ -24,7 +24,6 @@
 .fot .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.fot .gal button{padding:0;border:3px solid transparent;border-radius:9px;background:none;overflow:hidden}.fot .gal button:hover{border-color:#9db3ba}.fot .gal [aria-pressed=true]{border-color:#17424f}.fot .gal img{width:100%;aspect-ratio:4/3;object-fit:cover}
 .lang{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:20px}.lang div{display:flex;border:1.5px solid #9db3ba;border-radius:8px;overflow:hidden}.lang button{border:0;background:#fff;min-height:44px;padding:0 18px;font-weight:600}.lang [aria-pressed=true]{background:#17424f;color:#fff}.lang p{flex:1 1 240px;font-size:14px;color:var(--mut)}
 .orig{margin-top:-8px;font-size:14px;color:var(--mut)}.orig summary{cursor:pointer;min-height:32px;display:list-item}.orig p{white-space:pre-wrap;background:#eef3f4;border-radius:8px;padding:12px}
-<<<<<<< HEAD
 .gr{display:grid;gap:18px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}.gr h2{margin:0}.fot>.lg{width:auto;height:90px;aspect-ratio:auto;object-fit:contain;background:#fff;padding:8px}
 .side>b{font-size:13px;color:var(--mut);padding:14px 12px 4px;font-weight:600}.side a{min-height:38px}
 .fot>img{aspect-ratio:auto;height:auto;max-height:260px;object-fit:contain}.fot>.rec{object-fit:cover;max-height:none;width:240px}.fot>.lg{height:90px}
@@ -34,6 +33,3 @@
 .pvb b{font-weight:600;color:#7a4134}#marco .site{cursor:pointer}#marco .site :is(h1,h2,h3,p,li,b,span,a,button,img,blockquote,summary,time,label,text):hover:not(:has(:hover)){outline:2.5px dashed #97594a;outline-offset:3px;filter:none}#marco .site input,#marco .site textarea{cursor:pointer}
 .aqui{border-radius:9px;animation:aqui 1.8s}@keyframes aqui{0%,60%{box-shadow:0 0 0 6px #e3cfc5;background:#f3e3dc}}
 @media(max-width:1000px){.side>b{display:none}.side a{min-height:42px}}
-=======
-.gr{display:grid;gap:18px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}.gr h2{margin:0}.fot .lg{width:auto;height:90px;aspect-ratio:auto;object-fit:contain;background:#fff;padding:8px}
->>>>>>> 88f5eec7cb53b235a80ef5bc0c601c1d42cfc32b

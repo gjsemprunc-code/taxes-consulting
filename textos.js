@@ -4,7 +4,6 @@
 const TEXTOS = {
   inicio: {
     t: 'Títulos y fotos de Inicio', grupos: [
-<<<<<<< HEAD
       { g: 'Situaciones', ir: ['situaciones', 'Cambiar las opciones de la lista'], pag: 'inicio', ver: 'situaciones', campos: [
         ['sitTitulo', 'Título', '', '¿Cuál es tu situación?'], ['sitTexto', 'Texto', 'area', 'Elige la que más se parece a la tuya y te llevamos al servicio que la resuelve.'],
         ['sitFoto', 'Foto', 'foto', 'img/carta-irs.jpg'], ['sitAlt', 'Descripción de la foto', '', 'Una mujer habla por teléfono mientras lee una carta', 'No se ve en la página. La usan Google y las personas ciegas']] },
@@ -17,20 +16,6 @@ const TEXTOS = {
       { g: 'Artículos', ir: ['blog', 'Cambiar las fotos y los textos de los artículos'], pag: 'inicio', ver: 'blog', campos: [['blogTitulo', 'Título', '', 'Aprende antes de declarar'], ['blogEnlace', 'Texto del enlace', '', 'Ver todos los artículos']] },
       { g: 'Preguntas', ir: ['preguntas', 'Cambiar las preguntas'], pag: 'inicio', ver: 'preguntas', campos: [['pregTitulo', 'Título', '', 'Consultas comunes']] },
       { g: 'Boletín y lista de documentos', ir: ['lista', 'Cambiar la lista de documentos'], pag: 'inicio', ver: 'recibe', campos: [
-=======
-      { g: 'Situaciones', pag: 'inicio', ver: 'situaciones', campos: [
-        ['sitTitulo', 'Título', '', '¿Cuál es tu situación?'], ['sitTexto', 'Texto', 'area', 'Elige la que más se parece a la tuya y te llevamos al servicio que la resuelve.'],
-        ['sitFoto', 'Foto', 'foto', 'img/carta-irs.jpg'], ['sitAlt', 'Descripción de la foto', '', 'Una mujer habla por teléfono mientras lee una carta', 'No se ve en la página. La usan Google y las personas ciegas']] },
-      { g: 'Servicios', pag: 'inicio', ver: 'servicios', campos: [['svcTitulo', 'Título', '', '¿Con qué te ayudamos?'], ['svcBoton', 'Texto del botón', 'fijo', 'Ver pasos y documentos']] },
-      { g: 'Pasos para abrir la LLC', pag: 'inicio', ver: 'camino', campos: [['llcTitulo', 'Título', '', 'Tu LLC, del registro a la cuenta bancaria'], ['llcTexto', 'Texto', 'area', 'Esto es lo que incluye el servicio de apertura.', 'Los pasos se cambian en Servicios, dentro de Empresas']] },
-      { g: 'Fechas fiscales', pag: 'inicio', ver: 'fechas', campos: [['fecTitulo', 'Título', '', 'Próximas fechas fiscales'], ['fecTexto', 'Texto', 'area', 'Escríbenos con tiempo y llegamos juntos.']] },
-      { g: 'Frase de Cristina y cifras', pag: 'inicio', ver: 'cita', campos: [
-        ['firma', 'Nombre bajo la frase', '', 'Cristina Pirela'], ['fraseFoto', 'Foto', 'foto', 'img/cristina-rosa.jpg'], ['fraseAlt', 'Descripción de la foto', '', 'Cristina Pirela con traje beige'],
-        ['casosT', 'Nombre de la primera cifra', '', 'casos', 'Los números se cambian en Portada'], ['clientesT', 'Nombre de la segunda cifra', '', 'clientes'], ['consultasT', 'Nombre de la tercera cifra', '', 'consultas']] },
-      { g: 'Artículos', pag: 'inicio', ver: 'blog', campos: [['blogTitulo', 'Título', '', 'Aprende antes de declarar'], ['blogEnlace', 'Texto del enlace', '', 'Ver todos los artículos']] },
-      { g: 'Preguntas', pag: 'inicio', ver: 'preguntas', campos: [['pregTitulo', 'Título', '', 'Consultas comunes']] },
-      { g: 'Boletín y lista de documentos', pag: 'inicio', ver: 'recibe', campos: [
->>>>>>> 88f5eec7cb53b235a80ef5bc0c601c1d42cfc32b
         ['bolTitulo', 'Título', '', 'Un correo antes de cada fecha fiscal'], ['bolTexto', 'Texto', 'area', 'Recordatorios y guías cortas en español. Puedes darte de baja cuando quieras.'],
         ['bolCampo', 'Nombre del campo', 'fijo', 'Tu correo'], ['bolBoton', 'Botón para suscribirse', 'fijo', 'Suscribirme'], ['pdfBoton', 'Botón de descarga', 'fijo', 'Descargar en PDF'], ['listaBoton', 'Botón de la lista', 'fijo', 'Ver la lista completa']] }]
   },
@@ -67,11 +52,7 @@ const TEXTOS = {
   },
   reserva: {
     t: 'Reserva de citas', grupos: [
-<<<<<<< HEAD
       { g: 'Reserva de citas', ir: ['contacto', 'Cambiar horas y días sin citas'], pag: 'inicio', ver: 'agenda', campos: [
-=======
-      { g: 'Reserva de citas', pag: 'inicio', ver: 'agenda', campos: [
->>>>>>> 88f5eec7cb53b235a80ef5bc0c601c1d42cfc32b
         ['titulo', 'Título', '', 'Reserva tu consulta gratuita'], ['texto', 'Texto', 'area', '30 minutos con Cristina por Google Meet. Cuéntanos tu caso y sal con los siguientes pasos claros.'], ['foto', 'Foto', 'foto', 'img/cristina-retrato.jpg'], ['fotoAlt', 'Descripción de la foto', '', 'Cristina Pirela'],
         ['nota', 'Nota de los días', '', 'Citas de lunes a viernes.', 'Es solo el texto. Los días se cierran en Contacto y horario'], ['vacio', 'Mensaje si no quedan horas', '', 'No hay horas disponibles. Escríbenos por WhatsApp.'], ['boton', 'Texto del botón', 'fijo', 'Reservar'], ['otra', 'Botón después de reservar', 'fijo', 'Hacer otra reserva']] },
       { g: 'Campos de los formularios', pag: 'contacto', campos: [['nombre', 'Nombre', 'fijo', 'Nombre'], ['tel', 'Teléfono', 'fijo', 'Teléfono'], ['correo', 'Correo', 'fijo', 'Correo'], ['mensaje', 'Mensaje', 'fijo', 'Mensaje']] }]
@@ -81,25 +62,18 @@ const TEXTOS = {
       { g: 'Logo y nombre', pag: 'inicio', campos: [['logo', 'Logo', 'logo', 'img/logo.png'], ['pestana', 'Nombre en la pestaña del navegador', 'fijo', 'CPirela Taxes']] },
       { g: 'Menú', pag: 'inicio', campos: [['mInicio', 'Inicio', 'fijo', 'Inicio'], ['mServicios', 'Servicios', 'fijo', 'Servicios'], ['mNosotros', 'Nosotros', 'fijo', 'Nosotros'], ['mBlog', 'Blog', 'fijo', 'Blog'], ['mContacto', 'Contacto', 'fijo', 'Contacto'], ['mMenu', 'Botón del menú en el móvil', 'fijo', 'Menú'], ['mBoton', 'Botón de la derecha', 'fijo', 'Consulta gratis']] },
       { g: 'WhatsApp', pag: 'inicio', campos: [['waBoton', 'Botón de la portada y los servicios', 'fijo', 'Escribir por WhatsApp'], ['waFlota', 'Botón que acompaña al bajar', 'fijo', 'WhatsApp', 'No sale en la vista previa. Lo verás en la web']] },
-<<<<<<< HEAD
       { g: 'Pie de página', ir: ['contacto', 'Cambiar teléfonos, dirección, horario y redes'], pag: 'inicio', ver: 'contacto', campos: [
-=======
-      { g: 'Pie de página', pag: 'inicio', ver: 'contacto', campos: [
->>>>>>> 88f5eec7cb53b235a80ef5bc0c601c1d42cfc32b
         ['empresa', 'Nombre de la empresa', '', 'CPirela Taxes & Consulting'], ['legal', 'Nombre legal', '', 'CPirela Taxes & Consulting, LLC'], ['tel1', 'Nombre del primer teléfono', '', 'Florida'], ['tel2', 'Nombre del segundo teléfono', '', 'Texas'],
         ['horario', 'Título del horario', '', 'Horario'], ['semana', 'Días de la semana', '', 'Lunes a viernes'], ['sabados', 'Sábados', '', 'Sábados'], ['sabCerrado', 'Aviso si cierra los sábados', '', 'Sábados cerrado'], ['escribe', 'Título del correo y las redes', '', 'Escríbenos']] }]
   }
 };
 const camposDe = s => TEXTOS[s].grupos.flatMap(g => g.campos);
 const esFoto = t => t === 'foto' || t === 'logo';
-<<<<<<< HEAD
 // Parte de la foto que se ve cuando hay que recortarla: [horizontal, vertical] en %. Las fotos con caras altas suben el encuadre.
 const POS = { 'img/firma.jpg': [50, 5], 'img/reunion.jpg': [50, 0], 'img/cristina-azul.jpg': [50, 0], 'img/cristina-retrato.jpg': [50, 20], 'img/carta-irs.jpg': [38, 50] };
 const posDe = u => POS[u] || (String(u).startsWith('img/') ? [50, 50] : [50, 30]);
 const RECORTE = { 'portada.foto': '591/700', 'inicio.sitFoto': '4/5', 'nosotros.misionFoto': '3/2', 'reserva.foto': '1', 'servicios.foto': '2/1', 'blog.foto': '3/2' }; // las demás fotos se ven enteras
 const encuadrar = (o, k) => { const p = posDe(o[k]); o[k + 'X'] ??= String(p[0]); o[k + 'Y'] ??= String(p[1]); };
-=======
->>>>>>> 88f5eec7cb53b235a80ef5bc0c601c1d42cfc32b
 const TX = {}; // texto inicial en español → [sección, clave], para que T() encuentre lo que se cambió en el panel
 for (const s in TEXTOS) { INICIAL[s] = {}; for (const [k, , t, v] of camposDe(s)) { INICIAL[s][k] = v; if (!esFoto(t) && !(v in TX)) TX[v] = [s, k, t]; } }
 INICIAL.portada.fotoAlt = 'Cristina Pirela';
