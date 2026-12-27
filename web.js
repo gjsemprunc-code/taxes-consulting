@@ -46,7 +46,7 @@ function situaciones(c) {
 }
 function servicios(c) {
   const l = visibles(c.servicios); if (!l.length) return ''; const i = Math.min(ui.servicio, l.length - 1), s = l[i];
-  return `<section class="band" id="v-servicios" style="padding-top:0"><div class="in"><h2>${T('¿Con qué te ayudamos?')}</h2><div class="svc"><div class="tabs" role="tablist" aria-label="${T('Servicios')}">${l.map((x, n) => `<button role="tab" aria-selected="${n === i}" data-a="servicio" data-n="${n}">${esc(x.nombre)}</button>`).join('')}</div>
+  return `<section class="band" id="v-servicios" style="padding-top:0"><div class="in"><h2>${T('¿Con qué te ayudamos?')}</h2><div class="svc"><div class="izq"><div class="tabs" role="tablist" aria-label="${T('Servicios')}">${l.map((x, n) => `<button role="tab" aria-selected="${n === i}" data-a="servicio" data-n="${n}">${esc(x.nombre)}</button>`).join('')}</div>${lineas(c.inicio.svcPasos).length ? `<div class="empieza"><h3>${T('Así empiezas')}</h3><ol>${lineas(c.inicio.svcPasos).map(x => `<li>${esc(x)}</li>`).join('')}</ol><a class="btn" href="#cita">${T('Elegir día y hora')}</a></div>` : ''}</div>
 <div class="sheet" role="tabpanel">${foto(s.foto, '', '', s)}<h3>${esc(s.resumen)}</h3>${puntos(s.puntos, 5)}<a class="btn" href="#servicio-${esc(s.id)}">${T('Ver pasos y documentos')}</a></div></div></div></section>`;
 }
 const puntos = (t, n) => `<ul class="tick">${lineas(t).slice(0, n).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
