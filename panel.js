@@ -48,16 +48,15 @@ function panel(ir) {
   const s = pan.sec, d = SEC[s], y = ir ? 0 : ($('.body')?.scrollTop || 0), sx = $('.side')?.scrollLeft || 0;
   const cuerpo = { resumen, solicitudes: buzon, versiones }[s];
   $('#app').innerHTML = `<div class="pan${pan.ver ? ' ver' : ''}"><nav class="side" aria-label="Panel"><img src="img/logo.png" alt="CPirela Taxes & Consulting">${Object.entries(SEC).map(([k, x]) => `<a href="#panel-${k}"${k === s ? ' aria-current="page"' : ''}>${x.t}${k === 'solicitudes' && nuevas() ? `<i>${nuevas()}</i>` : ''}</a>`).join('')}</nav>
-<div class="work"><div class="bar"><h1>${d.t}</h1><span class="st" id="est" role="status"></span>${d.pag ? `<button class="b solo" data-a="ver">${pan.ver ? 'Editar' : 'Vista previa'}</button>` : ''}<button class="b" id="des" data-a="deshacer">Deshacer</button><button class="b go" id="pub" data-a="publicar">Publicar</button></div>
+<div class="work"><div class="bar"><h1>${d.t}</h1><span class="st" id="est" role="status"></span>${d.pag ? `<button class="b solo" data-a="ver">${pan.ver ? 'Editar' : 'Vista previa'}</button>` : ''}<a class="b" href="index.html" target="_blank">Ver la web</a><button class="b" id="des" data-a="deshacer">Deshacer</button><button class="b go" id="pub" data-a="publicar">Publicar</button></div>
 ${cuerpo ? `<div class="body">${cuerpo()}</div>` : `<div class="split"><div class="body">${editor(s)}</div><div class="pv"><div class="pvb"><span>Vista previa del borrador</span><button data-a="disp" data-n="0" aria-pressed="${!pan.movil}">Ordenador</button><button data-a="disp" data-n="1" aria-pressed="${pan.movil}">Móvil</button></div><div id="marco"></div></div></div>`}</div></div>`;
   $('.body').scrollTop = y; const nav = $('.side'), act = $('[aria-current]', nav); nav.scrollLeft = sx; if (ir && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = act.offsetLeft - 60;
   estado(); previa(ir);
 }
 
 function ruta() {
-  let h = decodeURIComponent(location.hash.slice(1)) || 'inicio'; const enPanel = h.startsWith('panel');
-  for (const a of document.querySelectorAll('#demo a')) a.toggleAttribute('aria-current', (a.dataset.v === 'panel') === enPanel);
-  if (enPanel) { const s = h.slice(6); pan.sec = SEC[s] ? s : 'resumen'; pan.ver = false; scrollTo(0, 0); return panel(true); }
+  let h = decodeURIComponent(location.hash.slice(1)) || 'inicio';
+  if ('panel' in document.body.dataset) { const s = h.slice(6); pan.sec = SEC[s] ? s : 'resumen'; pan.ver = false; scrollTo(0, 0); return panel(true); }
   if (h === 'cita') { if (!$('#app>.site #cita')) web('inicio'); $('#cita').scrollIntoView(); return; }
   web(PAGS.some(p => p[0] === h) || h.startsWith('post-') ? h : 'inicio'); scrollTo(0, 0);
 }
@@ -78,7 +77,7 @@ const ACC = {
   nuevo() { recordar(); const d = SEC[pan.sec], x = { id: 'n' + Date.now().toString(36), visible: pan.sec !== 'blog' }; for (const [k, , t] of d.campos) x[k] = t === 'date' ? '2027-06-15' : ''; x[d.nombre] = `Nuevo: ${d.uno}`; lista().push(x); pan.sel[pan.sec] = x.id; guardar(); panel(); const e = $('.edit textarea,.edit input'); e.scrollIntoView({ block: 'center' }); e.focus(); e.select(); },
   borrar(b, n) { recordar(); lista().splice(n, 1); guardar(); panel(); aviso('Eliminado del borrador. Puedes deshacerlo.'); },
   deshacer() { const x = pan.deshacer.pop(); if (!x) return; S.borrador = JSON.parse(x); guardar(); panel(); },
-  publicar() { S.publicado = copia(S.borrador); S.versiones.unshift({ t: new Date().toLocaleString('es', { dateStyle: 'long', timeStyle: 'short' }), c: copia(S.borrador) }); S.versiones.length = Math.min(8, S.versiones.length); guardar(); panel(); aviso('Publicado. Ábrelo en la pestaña Web.'); },
+  publicar() { S.publicado = copia(S.borrador); S.versiones.unshift({ t: new Date().toLocaleString('es', { dateStyle: 'long', timeStyle: 'short' }), c: copia(S.borrador) }); S.versiones.length = Math.min(8, S.versiones.length); guardar(); panel(); aviso('Publicado. Pulsa Ver la web para comprobarlo.'); },
   restaurar(b, n) { recordar(); S.borrador = copia(S.versiones[n].c); guardar(); panel(); aviso('Versión cargada como borrador.'); },
   original() { recordar(); S.borrador = copia(INICIAL); guardar(); panel(); aviso('Contenido inicial cargado como borrador.'); },
   disp(b, n) { pan.movil = !!n; for (const x of document.querySelectorAll('.pvb button')) x.setAttribute('aria-pressed', x === b); previa(true); },
@@ -109,7 +108,12 @@ document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target, v = Object.fromEntries(new FormData(f)), cita = f.dataset.f === 'cita';
   if (cita && !f.dataset.c) return aviso('Elige una hora para tu cita.');
   S.solicitudes.unshift({ id: 'l' + Date.now().toString(36), nombre: v.nombre, correo: v.correo, tel: v.tel, texto: cita ? 'Reservó una consulta gratuita de 30 minutos.' : v.texto, cita: cita ? f.dataset.c : null, estado: 'Nueva', hace: 'Ahora' }); guardar();
-  if (cita) { ui.hecho = f.dataset.c; ui.hora = null; rehacerAgenda(); } else { f.reset(); aviso('Mensaje de prueba guardado. Míralo en Panel, Solicitudes.'); }
+  if (cita) { ui.hecho = f.dataset.c; ui.hora = null; rehacerAgenda(); } else { f.reset(); aviso('Versión de muestra: el mensaje no se ha enviado.'); }
+});
+// La web y el panel son páginas distintas: si están abiertas a la vez, se mantienen al día.
+addEventListener('storage', e => {
+  if (e.key !== LLAVE || !e.newValue) return; const web0 = JSON.stringify(S.publicado); S = JSON.parse(e.newValue);
+  if ('panel' in document.body.dataset) panel(); else if (JSON.stringify(S.publicado) !== web0) { const y = scrollY; web(web.p); scrollTo(0, y); }
 });
 addEventListener('hashchange', ruta); let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(previa, 150); });
 const formularios = () => [...document.querySelectorAll('.site form input,.site form textarea')].filter(e => e.id && e.value).map(e => [e.id, e.value]);

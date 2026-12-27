@@ -1,15 +1,12 @@
 :root{color-scheme:light;--deep:#17424f;--rust:#97594a;--sky:#a9c9d2;--mist:#e4eff2;--rose:#e3cfc5;--ink:#15282e;--mut:#4d6269;--line:#cbdade}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:120px}
+html{scroll-padding-top:76px}
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p,ul,ol,blockquote,figure{margin:0;padding:0}ul,ol{list-style:none}
 h1,h2,.serif{font-family:Besley,Georgia,serif;font-weight:500;line-height:1.08;letter-spacing:-.015em;text-wrap:balance}
 a{color:inherit}img{max-width:100%;display:block}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--rust);outline-offset:2px}
-#demo{position:sticky;top:0;z-index:30;height:44px;background:#0d2229;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:14px}
-#demo nav{display:flex;height:100%}#demo a{display:grid;place-items:center;padding:0 18px;text-decoration:none;color:#c5d6db}
-#demo a[aria-current]{background:#fff;color:#0d2229;font-weight:600}
 #toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:#0d2229;color:#fff;padding:12px 20px;border-radius:8px;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}#toast.on{opacity:1}
 
 /* Web: responde al ancho de su contenedor, así la vista previa del panel es fiel */
@@ -18,7 +15,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .site h2{font-size:clamp(30px,4.2cqi,46px)}.lead{color:var(--mut);max-width:58ch;margin-top:14px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border:0;border-radius:999px;background:var(--rust);color:#fff;font-weight:600;text-decoration:none}
 .btn:hover{filter:brightness(1.12)}.btn.line{background:none;box-shadow:inset 0 0 0 1.5px currentColor;color:inherit}
-.top{position:sticky;top:44px;z-index:20;background:#fff;padding:10px max(5cqi,20px)}
+.top{position:sticky;top:0;z-index:20;background:#fff;padding:10px max(5cqi,20px)}
 .top .in{display:flex;align-items:center;gap:28px}.top img{height:58px}.top nav{display:flex;gap:26px;margin-left:auto}
 .top nav a{text-decoration:none;font-weight:500;padding:10px 0;border-bottom:2px solid transparent}.top nav a[aria-current]{border-color:var(--rust)}
 .menu{display:none}
