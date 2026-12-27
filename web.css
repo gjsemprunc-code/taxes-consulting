@@ -113,3 +113,5 @@ a:hover>.cover .ft{scale:1.035}
 .cab{padding-block:clamp(40px,5cqi,64px)}
 .idi{display:flex;border:1.5px solid var(--line);border-radius:999px;padding:2px}.idi button{border:0;background:none;min-width:44px;min-height:44px;border-radius:999px;font-weight:600;font-size:15px;color:var(--mut)}.idi [aria-pressed=true]{background:var(--deep);color:#fff}
 @container(max-width:920px){.top .btn{display:none}}@container(max-width:760px){.top .in{gap:12px}}
+/* Un texto que se deja vacío en el panel no ocupa sitio */
+.site :is(h1,h2,h3,p,a,b,li):empty{display:none}

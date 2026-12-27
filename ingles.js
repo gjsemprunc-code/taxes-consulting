@@ -3,7 +3,7 @@ const CONTENIDO_EN = {
   portada: {
     titulo: 'Start your business and help your company grow',
     texto: 'Accounting and tax solutions for entrepreneurs, companies and professionals who want financial stability and compliance in the United States.',
-    boton: 'Book a free consultation',
+    boton: 'Book a free consultation', fotoAlt: 'Cristina Pirela',
     cita: 'My purpose is to give you clear, effective and personalized legal and accounting solutions, so you can move forward with confidence at every step.'
   },
   situaciones: {
@@ -443,11 +443,23 @@ const UI_EN = {
   'Esa hora se acaba de ocupar. Elige otra.': 'That time was just taken. Please choose another.',
   'Versión de muestra: el mensaje no se ha enviado.': 'Sample version: the message has not been sent.'
 };
+// Los textos de TEXTOS que juntan varias frases no están en UI_EN tal cual.
+const EN_TEXTOS = {
+  nosotros: {
+    mision: ['Misión', 'Facilitar el crecimiento y cumplimiento contable de empresas y particulares, con atención personalizada y resultados eficientes.', 'Visión', 'Convertirnos en el aliado preferido de empresarios y emprendedores en EE. UU., por nuestra excelencia y compromiso con su éxito.'],
+    valores: ['Soluciones completas', 'Desde la apertura de tu empresa hasta la contabilidad y la gestión de tu nómina.', 'Atención personalizada', 'Cada cliente recibe un servicio hecho a medida según sus necesidades.', 'Experiencia y compromiso', 'Trabajamos con empresarios, emprendedores y familias en EE. UU.', 'Confidencialidad y ética', 'Manejo seguro y profesional de toda tu información.']
+  }
+};
+const inglesInicial = (s, k, v) => { const l = EN_TEXTOS[s]?.[k]; return l ? l.map((x, i) => UI_EN[x] + (i % 2 ? '\n' : ': ')).join('').trim() : UI_EN[v] ?? v; };
 // Cada elemento lleva su inglés dentro (en: {...}); así se mueve, se publica y se restaura con él.
 function conIngles(c) {
+  // Contenido guardado antes de que existieran estos campos: se completa con los textos iniciales.
+  c.contacto.whatsapp ??= c.contacto.florida;
+  for (const s of ['portada', 'contacto', ...Object.keys(TEXTOS)]) { c[s] ??= {}; for (const k in INICIAL[s]) if (k !== 'en') c[s][k] ??= INICIAL[s][k]; }
+  for (const s in TEXTOS) { c[s].en ??= {}; for (const [k, , t, v] of camposDe(s)) if (!esFoto(t)) c[s].en[k] ??= inglesInicial(s, k, v); }
   for (const s in CONTENIDO_EN) {
     if (Array.isArray(c[s])) for (const x of c[s]) x.en ??= { ...CONTENIDO_EN[s][x.id] };
-    else c[s].en ??= { ...CONTENIDO_EN[s] };
+    else { c[s].en ??= {}; for (const k in CONTENIDO_EN[s]) c[s].en[k] ??= CONTENIDO_EN[s][k]; }
   }
   return c;
 }

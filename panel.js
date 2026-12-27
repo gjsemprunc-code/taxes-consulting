@@ -1,21 +1,27 @@
 // Panel administrativo, rutas y eventos.
 const horas = Array.from({ length: 15 }, (_, i) => [String(i + 6), hora(i + 6)]);
+// Los apartados de TEXTOS se dibujan por grupos; al entrar en un campo, la vista previa va a su sitio.
+const seccion = s => ({ [s]: { t: TEXTOS[s].t, nota: 'Si dejas vacío un título o un texto, desaparece de la web. Los botones, el menú y los nombres de los campos vuelven a su texto inicial.', campos: TEXTOS[s].grupos.map(({ campos, ...g }) => ({ ...g, campos: campos.map(([k, t, tipo, , ayuda]) => [k, t, tipo, ayuda]) })) } });
 const SEC = {
   resumen: { t: 'Resumen' }, solicitudes: { t: 'Solicitudes' }, suscritos: { t: 'Boletín' },
-  portada: { t: 'Portada', pag: 'inicio', campos: [['titulo', 'Título principal', 'area'], ['texto', 'Texto', 'area'], ['boton', 'Texto del botón'], ['foto', 'Foto principal', 'foto'], ['cita', 'Frase de Cristina', 'area'], [['casos', 'Casos'], ['clientes', 'Clientes'], ['consultas', 'Consultas']]] },
+  portada: { t: 'Portada', pag: 'inicio', campos: [['titulo', 'Título principal', 'area'], ['texto', 'Texto', 'area'], ['boton', 'Texto del botón'], ['foto', 'Foto principal', 'foto'], ['fotoAlt', 'Descripción de la foto', '', 'No se ve en la página. La usan Google y las personas ciegas'], ['cita', 'Frase de Cristina', 'area'], [['casos', 'Casos'], ['clientes', 'Clientes'], ['consultas', 'Consultas']]] },
+  ...seccion('inicio'),
   situaciones: { t: 'Situaciones', pag: 'inicio', ver: 'situaciones', uno: 'situación', nombre: 'texto', campos: [['texto', 'Situación', '', 'Como lo diría un cliente'], ['detalle', 'Explicación corta', 'area'], ['servicio', 'Servicio al que lleva', 'servicio']] },
   servicios: { t: 'Servicios', ruta: 'servicio-', uno: 'servicio', nombre: 'nombre', campos: [['nombre', 'Nombre'], ['foto', 'Foto', 'foto'], ['resumen', 'Resumen', 'area'], ['puntos', 'Qué incluye', 'area', 'Una línea por punto'], ['pasos', 'Pasos', 'area', 'Una línea por paso, así: Registro: qué se hace'], ['documentos', 'Documentos necesarios', 'area', 'Una línea por documento'], ['dudas', 'Preguntas del servicio', 'area', 'Pregunta en una línea y respuesta en la siguiente. Deja una línea vacía entre preguntas']] },
   blog: { t: 'Blog', ruta: 'post-', uno: 'artículo', nombre: 'titulo', nota: 'El primero de la lista es el artículo destacado. Muévelo con las flechas.', campos: [['titulo', 'Título', 'area'], ['foto', 'Foto', 'foto'], ['categoria', 'Tema', 'tema', 'Elige uno o escribe uno nuevo'], [['fecha', 'Publicado', 'date'], ['actualizado', 'Actualizado', 'date']], ['texto', 'Resumen', 'area'], ['cuerpo', 'Artículo', 'area', 'Empieza la línea con ## para un subtítulo, con - para una lista y con > para una nota destacada']] },
   lista: { t: 'Lista de documentos', pag: 'lista', campos: [['titulo', 'Título', 'area'], ['texto', 'Introducción', 'area'], ['grupos', 'Documentos', 'area', 'Empieza la línea con ## para un grupo y con - para un documento. El PDF se crea con este texto']] },
   preguntas: { t: 'Preguntas', pag: 'inicio', ver: 'preguntas', uno: 'pregunta', nombre: 'pregunta', campos: [['pregunta', 'Pregunta', 'area'], ['respuesta', 'Respuesta', 'area']] },
+  ...seccion('nosotros'), ...seccion('paginas'),
   fechas: { t: 'Fechas fiscales', pag: 'inicio', ver: 'fechas', uno: 'fecha', nombre: 'nombre', campos: [['nombre', 'Qué vence'], ['quien', 'A quién afecta'], ['fecha', 'Fecha límite', 'date']] },
-  contacto: { t: 'Contacto y horario', pag: 'inicio', ver: 'contacto', campos: [[['florida', 'Teléfono Florida'], ['texas', 'Teléfono Texas']], ['correo', 'Correo'], ['direccion', 'Dirección', 'area'], [['abre', 'Lunes a viernes, abre', 'hora'], ['cierra', 'Cierra', 'hora']], [['sabAbre', 'Sábados, abre', 'hora', 'Solo informa del horario. No se dan citas en sábado.'], ['sabCierra', 'Cierra', 'hora']], ['cerrados', 'Otros días sin citas', 'area', 'Uno por línea, con día/mes/año. Ejemplo: 24/12/2027 Nochebuena. Los fines de semana y los festivos federales ya están cerrados.'], ['instagram', 'Instagram'], ['tiktok', 'TikTok']] },
+  ...seccion('reserva'),
+  contacto: { t: 'Contacto y horario', pag: 'inicio', ver: 'contacto', campos: [[['florida', 'Teléfono Florida', '', 'Si lo dejas vacío, no sale en la web'], ['texas', 'Teléfono Texas']], ['whatsapp', 'WhatsApp', '', 'Número que abren los botones de WhatsApp. Con código de país, por ejemplo +1 (954) 555-0100'], ['correo', 'Correo'], ['direccion', 'Dirección', 'area'], [['abre', 'Lunes a viernes, abre', 'hora'], ['cierra', 'Cierra', 'hora']], [['sabAbre', 'Sábados, abre', 'hora', 'Solo informa del horario. No se dan citas en sábado.'], ['sabCierra', 'Cierra', 'hora']], ['cerrados', 'Otros días sin citas', 'area', 'Uno por línea, con día/mes/año. Ejemplo: 24/12/2027 Nochebuena. Los fines de semana y los festivos federales ya están cerrados.'], ['instagram', 'Instagram', '', 'Pega el enlace completo. Las redes vacías no salen en la web'], ['tiktok', 'TikTok'], ['facebook', 'Facebook'], ['youtube', 'YouTube']] },
+  ...seccion('general'),
   colores: { t: 'Colores', pag: 'inicio', campos: [['principal', 'Color principal', 'color', 'Fondos oscuros y títulos'], ['acento', 'Color de botones', 'color', 'Usa tonos oscuros: el texto del botón es blanco']] },
   versiones: { t: 'Versiones' }
 };
-const EN = { portada: ['titulo', 'texto', 'boton', 'cita'], situaciones: ['texto', 'detalle'], servicios: ['nombre', 'resumen', 'puntos', 'pasos', 'documentos', 'dudas'], blog: ['titulo', 'categoria', 'texto', 'cuerpo'], lista: ['titulo', 'texto', 'grupos'], preguntas: ['pregunta', 'respuesta'], fechas: ['nombre', 'quien'] }; // campos con versión en inglés
+const EN = { ...Object.fromEntries(Object.keys(TEXTOS).map(s => [s, camposDe(s).filter(x => !esFoto(x[2])).map(x => x[0])])), portada: ['titulo', 'texto', 'boton', 'fotoAlt', 'cita'], situaciones: ['texto', 'detalle'], servicios: ['nombre', 'resumen', 'puntos', 'pasos', 'documentos', 'dudas'], blog: ['titulo', 'categoria', 'texto', 'cuerpo'], lista: ['titulo', 'texto', 'grupos'], preguntas: ['pregunta', 'respuesta'], fechas: ['nombre', 'quien'] }; // campos con versión en inglés
 const faltan = (s, x) => EN[s].filter(k => String(x[k] ?? '').trim() && !String(x.en?.[k] ?? '').trim()).length;
-const pan = { en: false, sec: 'resumen', sel: {}, movil: false, deshacer: [], ver: false };
+const pan = { en: false, sec: 'resumen', sel: {}, movil: false, deshacer: [], ver: false, g: 0 };
 const pendiente = () => JSON.stringify(S.borrador) !== JSON.stringify(S.publicado);
 const nuevas = () => S.solicitudes.filter(x => x.estado === 'Nueva').length;
 const recordar = () => { pan.deshacer.push(JSON.stringify(S.borrador)); if (pan.deshacer.length > 40) pan.deshacer.shift(); };
@@ -24,23 +30,25 @@ function campo(base, obj, [k, t, tipo, ayuda]) {
   const id = `e-${base}-${k}`.replace(/\./g, '-'), a = `id="${id}" data-p="${base}.${k}"`, v = obj[k] ?? '', op = (l) => `<select ${a}>${l.map(([x, y]) => `<option value="${esc(x)}"${x === v ? ' selected' : ''}>${esc(y)}</option>`).join('')}</select>`;
   const c = tipo === 'area' ? `<textarea ${a} rows="${Math.min(k === 'cuerpo' || k === 'grupos' ? 20 : 9, Math.max(2, Math.ceil(v.length / 60) + v.split('\n').length - 1))}">${esc(v)}</textarea>`
     : tipo === 'hora' ? op(horas)
-      : tipo === 'servicio' ? op(S.borrador.servicios.map(s => [s.id, s.nombre]))
+      : tipo === 'servicio' ? op([['', 'Página de todos los servicios'], ...S.borrador.servicios.map(s => [s.id, s.nombre])])
         : tipo === 'tema' ? `<input ${a} list="temas" value="${esc(v)}"><datalist id="temas">${[...new Set(S.borrador.blog.map(p => base.endsWith('.en') ? p.en?.categoria : p.categoria).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('')}</datalist>`
-      : tipo === 'foto' ? ''
-        : `<input ${a} type="${tipo || 'text'}" value="${esc(v)}">`;
+      : esFoto(tipo) ? ''
+        : `<input ${a} type="${!tipo || tipo === 'fijo' ? 'text' : tipo}" value="${esc(v)}">`;
+  if (tipo === 'logo') return `<fieldset class="fot"><legend>${t}</legend><img class="lg" src="${url(v) || 'img/logo.png'}" alt="Logo actual"><label for="${id}">Subir un logo<input id="${id}" type="file" accept="image/jpeg,image/png,image/webp" data-foto="${base}.${k}" data-logo><small>Mejor un PNG con fondo transparente</small></label>${v === 'img/logo.png' ? '' : `<button type="button" class="b" data-a="usarfoto" data-p2="${base}.${k}" data-v="img/logo.png">Volver al logo inicial</button>`}</fieldset>`;
   if (tipo === 'foto') { const p = `${base}.${k}`, propias = v.startsWith('foto:') ? [v] : []; return `<fieldset class="fot"><legend>${t}</legend>${url(v) ? `<img src="${url(v)}" alt="Foto actual">` : '<p>Sin foto</p>'}<label for="${id}">Subir una foto<input id="${id}" type="file" accept="image/jpeg,image/png,image/webp" data-foto="${p}"></label><details${pan.fotos ? ' open' : ''}><summary>Elegir una foto de la web</summary><div>${[...propias, ...FOTOS].map(f => `<button type="button" data-a="usarfoto" data-p2="${p}" data-v="${f}" aria-pressed="${f === v}" aria-label="${esc(f.replace(/^img\/|\.jpg$/g, '').replace('-', ' '))}"><img src="${url(f)}" alt="" loading="lazy"></button>`).join('')}</div></details></fieldset>`; }
   return `<label for="${id}">${t}${c}${ayuda ? `<small>${ayuda}</small>` : ''}</label>`;
 }
-const campos = (base, obj, l) => l.map(f => Array.isArray(f[0]) ? `<div class="r">${f.map(x => campo(base, obj, x)).join('')}</div>` : campo(base, obj, f)).join('');
-const camposEn = (base, x, s) => SEC[s].campos.filter(f => EN[s].includes(f[0])).map(f => campo(`${base}.en`, x.en ??= {}, f) + (String(x[f[0]] ?? '').trim() ? `<details class="orig"><summary>Ver en español</summary><p>${esc(x[f[0]])}</p></details>` : '')).join('');
+const grupo = (f, n, html) => html && `<section class="gr" data-g="${n}"><h2>${f.g}</h2>${html}</section>`;
+const campos = (base, obj, l) => l.map((f, n) => f.g ? grupo(f, n, campos(base, obj, f.campos)) : Array.isArray(f[0]) ? `<div class="r">${f.map(x => campo(base, obj, x)).join('')}</div>` : campo(base, obj, f)).join('');
+const camposEn = (base, x, s, l = SEC[s].campos) => l.map((f, n) => f.g ? grupo(f, n, camposEn(base, x, s, f.campos)) : !EN[s].includes(f[0]) ? '' : campo(`${base}.en`, x.en ??= {}, f) + (String(x[f[0]] ?? '').trim() ? `<details class="orig"><summary>Ver en español</summary><p>${esc(x[f[0]])}</p></details>` : '')).join('');
 const pestanas = s => EN[s] ? `<div class="lang"><div role="group" aria-label="Idioma que editas"><button data-a="editar" data-n="0" aria-pressed="${!pan.en}">Español</button><button data-a="editar" data-n="1" aria-pressed="${pan.en}">Inglés</button></div><p>${pan.en ? 'Lo que dejes vacío se verá en español. Fotos, fechas y orden son los mismos en los dos idiomas.' : 'Si cambias un texto, revisa también su versión en inglés.'}</p></div>` : '';
 function editor(s) {
-  const d = SEC[s], v = S.borrador[s]; const en = pan.en && EN[s]; if (!d.uno) return `${pestanas(s)}<div class="form">${en ? camposEn(s, v, s) : campos(s, v, d.campos)}</div>`;
+  const d = SEC[s], v = S.borrador[s]; const en = pan.en && EN[s]; if (!d.uno) return `${pestanas(s)}${d.nota ? `<p class="lead2" style="margin-top:0">${d.nota}</p>` : ''}<div class="form">${en ? camposEn(s, v, s) : campos(s, v, d.campos)}</div>`;
   let i = v.findIndex(x => x.id === pan.sel[s]); if (i < 0) i = 0; const x = v[i]; pan.sel[s] = x?.id;
-  return `${pestanas(s)}${d.nota ? `<p class="lead2" style="margin-top:0">${d.nota}</p>` : ''}<ul class="rows">${v.map((y, n) => `<li class="${n === i ? 'on' : ''}"><button class="n" data-a="elegir" data-n="${n}"><span data-t="${s}.${n}">${esc(en && y.en?.[d.nombre] || y[d.nombre]) || 'Sin nombre'}</span>${y.visible ? '' : `<small>${s === 'blog' ? 'Borrador' : 'Oculto'}</small>`}${faltan(s, y) ? '<small>Falta traducir al inglés</small>' : ''}</button><button class="mv" data-a="subir" data-n="${n}" aria-label="Subir"${n ? '' : ' disabled'}>↑</button><button class="mv" data-a="bajar" data-n="${n}" aria-label="Bajar"${n < v.length - 1 ? '' : ' disabled'}>↓</button></li>`).join('')}<li style="border:0;background:none"><button class="b" data-a="nuevo">Añadir ${d.uno}</button></li></ul>
+  return `${pestanas(s)}${d.nota ? `<p class="lead2" style="margin-top:0">${d.nota}</p>` : ''}<ul class="rows">${v.map((y, n) => `<li class="${n === i ? 'on' : ''}"><button class="n" data-a="elegir" data-n="${n}"><span data-t="${s}.${n}">${esc(en && y.en?.[d.nombre] || y[d.nombre]) || 'Sin nombre'}</span>${y.visible ? '' : `<small>${s === 'blog' ? 'Borrador' : 'Oculto'}</small>`}${s === 'fechas' && !(fecha(y.fecha) >= hoy()) ? '<small>Ya pasó: no sale en la web</small>' : ''}${faltan(s, y) ? '<small>Falta traducir al inglés</small>' : ''}</button><button class="mv" data-a="subir" data-n="${n}" aria-label="Subir"${n ? '' : ' disabled'}>↑</button><button class="mv" data-a="bajar" data-n="${n}" aria-label="Bajar"${n < v.length - 1 ? '' : ' disabled'}>↓</button></li>`).join('')}<li style="border:0;background:none"><button class="b" data-a="nuevo">Añadir ${d.uno}</button></li></ul>
 ${x ? `<div class="form edit">${en ? camposEn(`${s}.${i}`, x, s) : campos(`${s}.${i}`, x, d.campos)}<label class="chk"><input type="checkbox" id="e-vis" data-p="${s}.${i}.visible"${x.visible ? ' checked' : ''}>${s === 'blog' ? 'Listo para publicar' : 'Mostrar en la web'}</label><div><button class="b bad" data-a="borrar" data-n="${i}">Eliminar</button></div></div>` : ''}`;
 }
-const buzon = () => `<p class="lead2">Llegan aquí los mensajes y las citas de la web. Las tres primeras personas son ejemplos.</p><ul class="inbox">${S.solicitudes.map(l => `<li><div class="h"><b>${esc(l.nombre)}</b>${l.cita ? `<span class="tag">Cita: ${esc(l.cita)}</span>` : ''}${l.idioma === 'en' ? '<span class="tag">Escribió en inglés</span>' : ''}<span>${esc(l.hace)}</span></div><p>${esc(l.texto)}</p><p>${tel(l.tel)} &nbsp; <a href="mailto:${esc(l.correo)}">${esc(l.correo)}</a></p><div class="f"><select id="l-${esc(l.id)}" data-lead="${esc(l.id)}" aria-label="Estado de ${esc(l.nombre)}">${['Nueva', 'Contactada', 'Cerrada'].map(e => `<option${e === l.estado ? ' selected' : ''}>${e}</option>`).join('')}</select><a class="b" href="https://wa.me/${digitos(l.tel)}">WhatsApp</a></div></li>`).join('')}</ul>`;
+const buzon = () => `<p class="lead2">Llegan aquí los mensajes y las citas de la web. Las tres primeras personas son ejemplos. Si se cancela una cita, elimínala para liberar esa hora.</p><ul class="inbox">${S.solicitudes.map(l => `<li><div class="h"><b>${esc(l.nombre)}</b>${l.cita ? `<span class="tag">Cita: ${esc(l.cita)}</span>` : ''}${l.idioma === 'en' ? '<span class="tag">Escribió en inglés</span>' : ''}<span>${esc(l.hace)}</span></div><p>${esc(l.texto)}</p><p>${tel(l.tel)} &nbsp; <a href="mailto:${esc(l.correo)}">${esc(l.correo)}</a></p><div class="f"><select id="l-${esc(l.id)}" data-lead="${esc(l.id)}" aria-label="Estado de ${esc(l.nombre)}">${['Nueva', 'Contactada', 'Cerrada'].map(e => `<option${e === l.estado ? ' selected' : ''}>${e}</option>`).join('')}</select><a class="b" href="https://wa.me/${marcar(l.tel)}">WhatsApp</a><button class="b bad" data-a="borrarsol" data-v="${esc(l.id)}">Eliminar</button></div></li>`).join('')}</ul>`;
 const suscritos = () => `<p class="lead2">Personas que se apuntaron en la web. En la versión final se conectan con el servicio que envía los correos.</p>${S.suscritos.length ? `<ul class="rows">${S.suscritos.map((x, i) => `<li><span class="n">${esc(x.correo)}<small>${esc(x.t)}${x.idioma === 'en' ? ', en inglés' : ''}</small></span><button class="mv" style="width:auto;padding:0 16px;font-size:15px" data-a="baja" data-n="${i}">Dar de baja</button></li>`).join('')}</ul><button class="b" data-a="csv">Descargar para Excel (CSV)</button>` : '<p>Todavía no hay suscripciones. Prueba el formulario del blog y aparecerá aquí.</p>'}`;
 const resumen = () => `<div class="stat"><a href="#panel-solicitudes"><b>${nuevas()}</b>solicitudes nuevas</a><a href="#panel-blog"><b>${S.borrador.blog.filter(x => !x.visible).length}</b>artículos en borrador</a><a href="#panel-suscritos"><b>${S.suscritos.length}</b>suscriptores del boletín</a></div>
 <h2>Accesos rápidos</h2><ul class="rows">${[['portada', 'Cambiar la portada', 'Título, textos, foto y cifras.'], ['blog', 'Terminar un artículo', 'Hay borradores que todavía no se ven en la web.'], ['servicios', 'Editar un servicio', 'Foto, pasos, documentos y preguntas.'], ['fechas', 'Actualizar las fechas fiscales', 'Las próximas cinco aparecen en la portada.'], ['contacto', 'Revisar teléfonos y horario', 'Un solo cambio actualiza toda la web.']].map(([h, a, b]) => `<li><a class="n" style="text-decoration:none" href="#panel-${h}">${a}<small>${b}</small></a></li>`).join('')}</ul>`;
@@ -48,10 +56,11 @@ const versiones = () => S.versiones.length ? `<p class="lead2">Restaurar carga l
 
 function estado() { const p = pendiente(), e = $('#est'); if (!e) return; e.textContent = p ? 'Hay cambios sin publicar' : 'Todo publicado'; e.classList.toggle('on', p); $('#pub').disabled = !p; $('#des').disabled = !pan.deshacer.length; }
 function previa(ir) {
-  const m = $('#marco'); if (!m) return; const y = m.scrollTop, d = SEC[pan.sec], w = pan.movil ? 390 : 1180;
-  ui.todo = true; idioma = pan.en && EN[pan.sec] ? 'en' : 'es'; m.innerHTML = sitio(S.borrador, d.ruta ? d.ruta + pan.sel[pan.sec] : d.pag); ui.todo = false; idioma = 'es'; const s = m.firstChild; s.inert = true; s.style.width = w + 'px';
+  const m = $('#marco'); if (!m) return; const y = m.scrollTop, d0 = SEC[pan.sec], d = d0.campos[0].g ? d0.campos[pan.g] || d0.campos[0] : d0, w = pan.movil ? 390 : 1180;
+  const uno = { 'servicio-*': S.borrador.servicios[0], 'post-*': S.borrador.blog[0] }[d.pag], pag = d.ruta ? d.ruta + pan.sel[pan.sec] : d.pag.endsWith('*') ? uno ? d.pag.replace('*', uno.id) : 'inicio' : d.pag;
+  ui.todo = true; idioma = pan.en && EN[pan.sec] ? 'en' : 'es'; m.innerHTML = sitio(S.borrador, pag); ui.todo = false; idioma = 'es'; const s = m.firstChild; s.inert = true; s.style.width = w + 'px';
   s.style.zoom = Math.min(1, (m.clientWidth - 32) / w);
-  if (ir) { const o = d.ver && $('#v-' + d.ver, s); m.scrollTop = o ? o.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 10 : 0; } else m.scrollTop = y;
+  if (ir) { const o = d.ver && $(d.ver === 'agenda' ? '#cita' : '#v-' + d.ver, s); m.scrollTop = o ? o.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 10 : 0; } else m.scrollTop = y;
 }
 function panel(ir) {
   const s = pan.sec, d = SEC[s], y = ir ? 0 : ($('.body')?.scrollTop || 0), sx = $('.side')?.scrollLeft || 0;
@@ -65,11 +74,11 @@ ${cuerpo ? `<div class="body">${cuerpo()}</div>` : `<div class="split"><div clas
 
 function ruta() {
   let h = decodeURIComponent(location.hash.slice(1)) || 'inicio';
-  if ('panel' in document.body.dataset) { const s = h.slice(6); pan.sec = SEC[s] ? s : 'resumen'; pan.ver = false; scrollTo(0, 0); return panel(true); }
+  if ('panel' in document.body.dataset) { const s = h.slice(6); pan.sec = SEC[s] ? s : 'resumen'; pan.g = 0; pan.ver = false; scrollTo(0, 0); return panel(true); }
   if (h === 'cita') { if (!$('#app>.site #cita')) web('inicio'); $('#cita').scrollIntoView(); return; }
   web(esPagina(h) ? h : 'inicio'); scrollTo({ top: 0, behavior: 'instant' });
 }
-function web(p) { web.p = p; document.documentElement.lang = idioma; const c = pub(), id = p.slice(p.indexOf('-') + 1); document.title = (p.startsWith('post-') ? buscar(c.blog, id)?.titulo ?? T('Artículo no disponible') : p.startsWith('servicio-') ? buscar(c.servicios, id)?.nombre ?? T('Servicio no disponible') : p === 'lista' ? c.lista.titulo : T(PAGS.find(x => x[0] === p)?.[1] ?? '')) + ' | CPirela Taxes'; $('#app').innerHTML = sitio(S.publicado, p) + `<a class="btn wa" href="${wa(S.publicado)}">WhatsApp</a>`; }
+function web(p) { web.p = p; document.documentElement.lang = idioma; const c = pub(), id = p.slice(p.indexOf('-') + 1); document.title = (p.startsWith('post-') ? buscar(c.blog, id)?.titulo ?? T('Artículo no disponible') : p.startsWith('servicio-') ? buscar(c.servicios, id)?.nombre ?? T('Servicio no disponible') : p === 'lista' ? c.lista.titulo : crudo('general', 'm' + (PAGS.find(x => x[0] === p)?.[1] ?? 'Inicio'), 'fijo')) + ' | ' + crudo('general', 'pestana', 'fijo'); $('#app').innerHTML = sitio(S.publicado, p) + (wa(S.publicado) ? `<a class="btn wa" href="${wa(S.publicado)}">${X('general', 'waFlota')}</a>` : ''); }
 const cambiar = (sel, html) => { const e = $(sel); if (e) e.outerHTML = html; };
 function rehacerAgenda() { const v = [...document.querySelectorAll('#cita input')].map(e => [e.id, e.value]); cambiar('#app #cita', agenda(pub())); for (const [i, x] of v) { const e = document.getElementById(i); if (e) e.value = x; } }
 
@@ -96,8 +105,9 @@ const ACC = {
   subir(b, n) { ACC.mover(n, -1); }, bajar(b, n) { ACC.mover(n, 1); },
   nuevo() { recordar(); pan.en = false; const d = SEC[pan.sec], x = { id: 'n' + Date.now().toString(36), visible: pan.sec !== 'blog', en: {} }; for (const [k, , t] of d.campos.flatMap(f => Array.isArray(f[0]) ? f : [f])) x[k] = t === 'date' ? (pan.sec === 'blog' ? new Date().toLocaleDateString('sv') : '2027-06-15') : t === 'servicio' ? S.borrador.servicios[0]?.id || '' : ''; x[d.nombre] = `Nuevo: ${d.uno}`; lista().push(x); pan.sel[pan.sec] = x.id; guardar(); panel(); previa(true); const e = $('.edit textarea,.edit input'); e.scrollIntoView({ block: 'center' }); e.focus(); e.select(); },
   borrar(b, n) { recordar(); lista().splice(n, 1); guardar(); panel(); aviso('Eliminado del borrador. Puedes deshacerlo.'); },
+  borrarsol(b) { const n = S.solicitudes.findIndex(x => x.id === b.dataset.v), l = S.solicitudes[n]; if (!l || !confirm(`¿Eliminar la solicitud de ${l.nombre}? No se puede deshacer.`)) return; S.solicitudes.splice(n, 1); guardar(); panel(); aviso('Solicitud eliminada.'); },
   deshacer() { const x = pan.deshacer.pop(); if (!x) return; S.borrador = JSON.parse(x); guardar(); panel(); },
-  publicar() { S.publicado = copia(S.borrador); S.versiones.unshift({ t: new Date().toLocaleString('es', { dateStyle: 'long', timeStyle: 'short' }), c: copia(S.borrador) }); S.versiones.length = Math.min(8, S.versiones.length); guardar(); panel(); aviso('Publicado. Pulsa Ver la web para comprobarlo.'); },
+  publicar() { const p = S.publicado, v = [...S.versiones]; S.publicado = copia(S.borrador); S.versiones.unshift({ t: new Date().toLocaleString('es', { dateStyle: 'long', timeStyle: 'short' }), c: copia(S.borrador) }); S.versiones.length = Math.min(8, S.versiones.length); if (!guardar()) { S.publicado = p; S.versiones = v; guardar(); return panel(); } panel(); aviso('Publicado. Pulsa Ver la web para comprobarlo.'); },
   restaurar(b, n) { recordar(); S.borrador = copia(S.versiones[n].c); guardar(); panel(); aviso('Versión cargada como borrador.'); },
   original() { recordar(); S.borrador = copia(INICIAL); guardar(); panel(); aviso('Contenido inicial cargado como borrador.'); },
   disp(b, n) { pan.movil = !!n; for (const x of document.querySelectorAll('.pvb button')) x.setAttribute('aria-pressed', x === b); previa(true); },
@@ -109,19 +119,28 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (b) ACC[b.dataset.a](b, +b.dataset.n);
 });
 let antes = null, espera;
-document.addEventListener('focusin', e => { antes = e.target.dataset?.p ? JSON.stringify(S.borrador) : null; });
+document.addEventListener('focusin', e => { const g = e.target.closest?.('[data-g]'); if (g && +g.dataset.g !== pan.g) { pan.g = +g.dataset.g; previa(true); } antes = e.target.dataset?.p ? JSON.stringify(S.borrador) : null; });
 document.addEventListener('input', e => {
   const t = e.target, p = t.dataset.p; if (!p) return; const k = p.split('.'), u = k.pop(), o = k.reduce((x, y) => x[y], S.borrador);
   if (antes) { pan.deshacer.push(antes); antes = null; }
   o[u] = t.type === 'checkbox' ? t.checked : t.value; const d = SEC[k[0]], n = k.filter(x => x !== 'en').join('.'); if (d.uno && u === d.nombre) $(`[data-t="${n}"]`).textContent = t.value || n.split('.').reduce((x, y) => x[y], S.borrador)[u] || 'Sin nombre';
   estado(); clearTimeout(espera); espera = setTimeout(() => { guardar(); previa(); }, 120);
 });
+// Avisa de lo que la web no podrá mostrar bien, sin impedir el cambio.
+function revisar(t) {
+  const k = t.dataset.p.split('.').pop(), v = t.value.trim(), c = S.borrador.contacto;
+  if (t.type === 'color') { const [r, g, b] = [1, 3, 5].map(i => { const x = parseInt(v.slice(i, i + 2), 16) / 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); if (1.05 / (.2126 * r + .7152 * g + .0722 * b + .05) < 4.5) aviso('Ese color es claro: el texto blanco encima se leerá mal.'); }
+  if ((k === 'abre' || k === 'cierra') && +c.cierra <= +c.abre) aviso('La hora de cierre no es posterior a la de apertura: la web dirá «Cerrado» y no dará citas.');
+  if (k === 'cerrados') { const mal = lineas(v).find(l => { const m = l.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(\s|$)/), d = m && new Date(+m[3], m[2] - 1, +m[1]); return !m || d.getDate() !== +m[1] || d.getMonth() !== m[2] - 1; }); if (mal) aviso(`No entiendo «${mal}». Escribe día/mes/año, por ejemplo 24/12/2027.`); }
+  if (['instagram', 'tiktok', 'facebook', 'youtube'].includes(k) && v && !enlace(v)) aviso('Ese enlace no es válido y no saldrá en la web.');
+  if (['florida', 'texas', 'whatsapp'].includes(k) && v && digitos(v).length < 10) aviso('A ese teléfono le faltan números.');
+}
 document.addEventListener('change', e => {
-  const t = e.target; if (t.dataset.p) { antes = JSON.stringify(S.borrador); if (t.type === 'checkbox') { guardar(); panel(); } }
+  const t = e.target; if (t.dataset.p) { revisar(t); antes = JSON.stringify(S.borrador); if (t.type === 'checkbox') { guardar(); panel(); } }
   if (t.dataset.lead) { S.solicitudes.find(x => x.id === t.dataset.lead).estado = t.value; guardar(); panel(); }
   if (t.dataset.foto && t.files[0]) {
     const im = new Image(), u = URL.createObjectURL(t.files[0]);
-    im.onload = () => { const r = Math.min(1, 1100 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * r; c.height = im.height * r; const g = c.getContext('2d'); g.fillStyle = '#a9c9d2'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); const n = Date.now().toString(36); S.fotos[n] = c.toDataURL('image/jpeg', .82); recordar(); poner(t.dataset.foto, 'foto:' + n); if (!guardar()) { ACC.deshacer(); delete S.fotos[n]; guardar(); return; } panel(); aviso('Foto cambiada en el borrador.'); };
+    im.onload = () => { const logo = 'logo' in t.dataset, r = Math.min(1, (logo ? 600 : 1100) / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * r; c.height = im.height * r; const g = c.getContext('2d'); if (!logo) { g.fillStyle = '#a9c9d2'; g.fillRect(0, 0, c.width, c.height); } g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); const n = Date.now().toString(36); S.fotos[n] = logo ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .82); recordar(); poner(t.dataset.foto, 'foto:' + n); if (!guardar()) { ACC.deshacer(); delete S.fotos[n]; guardar(); return; } panel(); aviso('Foto cambiada en el borrador.'); };
     im.onerror = () => { URL.revokeObjectURL(u); aviso('No se pudo leer esa imagen. Prueba con JPG o PNG.'); }; im.src = u;
   }
 });
@@ -142,7 +161,7 @@ document.addEventListener('submit', e => {
 // La web y el panel son páginas distintas: si están abiertas a la vez, se mantienen al día.
 addEventListener('storage', e => {
   if (e.key !== LLAVE || !e.newValue) return; const web0 = JSON.stringify(S.publicado); S = JSON.parse(e.newValue); conIngles(S.borrador); conIngles(S.publicado);
-  if ('panel' in document.body.dataset) panel(); else if (JSON.stringify(S.publicado) !== web0) { const y = scrollY; web(web.p); scrollTo(0, y); }
+  if ('panel' in document.body.dataset) { if (document.activeElement?.dataset.p) estado(); else panel(); } else if (JSON.stringify(S.publicado) !== web0) { const y = scrollY; web(web.p); scrollTo(0, y); }
 });
 addEventListener('hashchange', ruta); let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(previa, 150); });
 const formularios = () => [...document.querySelectorAll('.site form input,.site form textarea')].filter(e => e.id && e.value).map(e => [e.id, e.value]);
