@@ -14,7 +14,9 @@ const TEXTOS = {
         ['firma', 'Nombre bajo la frase', '', 'Cristina Pirela'], ['fraseFoto', 'Foto', 'foto', 'img/cristina-rosa.jpg'], ['fraseAlt', 'Descripción de la foto', '', 'Cristina Pirela con traje beige'],
         ['casosT', 'Nombre de la primera cifra', '', 'casos', 'Los números se cambian en Portada'], ['clientesT', 'Nombre de la segunda cifra', '', 'clientes'], ['consultasT', 'Nombre de la tercera cifra', '', 'consultas']] },
       { g: 'Artículos', ir: ['blog', 'Cambiar las fotos y los textos de los artículos'], pag: 'inicio', ver: 'blog', campos: [['blogTitulo', 'Título', '', 'Aprende antes de declarar'], ['blogEnlace', 'Texto del enlace', '', 'Ver todos los artículos']] },
-      { g: 'Preguntas', ir: ['preguntas', 'Cambiar las preguntas'], pag: 'inicio', ver: 'preguntas', campos: [['pregTitulo', 'Título', '', 'Consultas comunes']] },
+      { g: 'Preguntas', ir: ['preguntas', 'Cambiar las preguntas'], pag: 'inicio', ver: 'preguntas', campos: [
+        ['pregTitulo', 'Título', '', 'Consultas comunes'], ['pregCaja', 'Título de la tarjeta', '', '¿No ves tu pregunta?'], ['pregTexto', 'Texto de la tarjeta', 'area', 'Escríbele a Cristina y cuéntale tu caso. La primera consulta es gratis.'], ['pregBoton', 'Botón de la tarjeta', 'fijo', 'Preguntar por WhatsApp'],
+        ['pregFoto', 'Foto de la tarjeta', 'foto', 'img/cristina-marron.jpg'], ['pregAlt', 'Descripción de la foto', '', 'Cristina Pirela con chaqueta marrón']] },
       { g: 'Boletín y lista de documentos', ir: ['lista', 'Cambiar la lista de documentos'], pag: 'inicio', ver: 'recibe', campos: [
         ['bolTitulo', 'Título', '', 'Un correo antes de cada fecha fiscal'], ['bolTexto', 'Texto', 'area', 'Recordatorios y guías cortas en español. Puedes darte de baja cuando quieras.'],
         ['bolCampo', 'Nombre del campo', 'fijo', 'Tu correo'], ['bolBoton', 'Botón para suscribirse', 'fijo', 'Suscribirme'], ['pdfBoton', 'Botón de descarga', 'fijo', 'Descargar en PDF'], ['listaBoton', 'Botón de la lista', 'fijo', 'Ver la lista completa']] }]
@@ -70,9 +72,9 @@ const TEXTOS = {
 const camposDe = s => TEXTOS[s].grupos.flatMap(g => g.campos);
 const esFoto = t => t === 'foto' || t === 'logo';
 // Parte de la foto que se ve cuando hay que recortarla: [horizontal, vertical] en %. Las fotos con caras altas suben el encuadre.
-const POS = { 'img/firma.jpg': [50, 5], 'img/reunion.jpg': [50, 0], 'img/cristina-azul.jpg': [50, 0], 'img/cristina-retrato.jpg': [50, 20], 'img/carta-irs.jpg': [38, 50] };
+const POS = { 'img/firma.jpg': [50, 5], 'img/reunion.jpg': [50, 0], 'img/cristina-azul.jpg': [50, 0], 'img/cristina-retrato.jpg': [50, 20], 'img/carta-irs.jpg': [38, 50], 'img/cristina-marron.jpg': [50, 25] };
 const posDe = u => POS[u] || (String(u).startsWith('img/') ? [50, 50] : [50, 30]);
-const RECORTE = { 'portada.foto': '591/700', 'inicio.sitFoto': '4/5', 'nosotros.misionFoto': '3/2', 'reserva.foto': '1', 'servicios.foto': '2/1', 'blog.foto': '3/2' }; // las demás fotos se ven enteras
+const RECORTE = { 'portada.foto': '591/700', 'inicio.sitFoto': '4/5', 'inicio.pregFoto': '2/1', 'nosotros.misionFoto': '3/2', 'reserva.foto': '1', 'servicios.foto': '2/1', 'blog.foto': '3/2' }; // las demás fotos se ven enteras
 const encuadrar = (o, k) => { const p = posDe(o[k]); o[k + 'X'] ??= String(p[0]); o[k + 'Y'] ??= String(p[1]); };
 const TX = {}; // texto inicial en español → [sección, clave], para que T() encuentre lo que se cambió en el panel
 for (const s in TEXTOS) { INICIAL[s] = {}; for (const [k, , t, v] of camposDe(s)) { INICIAL[s][k] = v; if (!esFoto(t) && !(v in TX)) TX[v] = [s, k, t]; } }

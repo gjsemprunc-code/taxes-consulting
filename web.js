@@ -130,14 +130,16 @@ function pdfLista(c) {
 function descargar(blob, nombre) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 
 const acordeon = l => l.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
-const preguntas = c => visibles(c.preguntas).length ? `<section class="band faq" id="v-preguntas" style="padding-top:0"><div class="in two"><h2>${T('Consultas comunes')}</h2><div>${acordeon(visibles(c.preguntas).map(q => [q.pregunta, q.respuesta]))}</div></div></section>` : '';
+// Tarjeta que acompaña a las preguntas. En los servicios va sin foto, porque arriba ya hay una.
+const pregunta = (c, conFoto) => `<aside class="ask">${conFoto ? foto(c.inicio.pregFoto, c.inicio.pregAlt, '', c.inicio, 'pregFoto') : ''}<div><h3>${T('¿No ves tu pregunta?')}</h3><p>${T('Escríbele a Cristina y cuéntale tu caso. La primera consulta es gratis.')}</p><a class="btn" href="${wa(c) || '#cita'}">${T('Preguntar por WhatsApp')}</a></div></aside>`;
+const preguntas = c => visibles(c.preguntas).length ? `<section class="band faq" id="v-preguntas" style="padding-top:0"><div class="in two"><h2>${T('Consultas comunes')}</h2><div>${acordeon(visibles(c.preguntas).map(q => [q.pregunta, q.respuesta]))}</div>${pregunta(c, true)}</div></section>` : '';
 function servicio(c, id) {
   const s = buscar(c.servicios, id); if (!s) return cab(T('Servicio no disponible'), `<a href="#servicios">${T('Ver todos los servicios')}</a>`);
   const dudas = String(s.dudas ?? '').split(/\n\s*\n/).map(b => lineas(b)).filter(b => b.length > 1).map(([q, ...a]) => [q, a.join(' ')]), docs = lineas(s.documentos), img = foto(s.foto, '', 'plana', s);
   return `<section class="hero svh"><div class="in"${img ? '' : ' style="grid-template-columns:1fr"'}><div class="t"><a class="volver" href="#servicios">${T('Todos los servicios')}</a><h1>${esc(s.nombre)}</h1><p>${esc(s.resumen)}</p><div class="acts"><a class="btn" href="#cita">${T('Consultar gratis')}</a>${botonWa(c)}</div></div>${img}</div></section>
 <section class="band"><div class="in dos"><div><h2>${T('Qué incluye')}</h2>${puntos(s.puntos)}</div>${docs.length ? `<div class="docs sube"><h2>${T('Qué documentos necesitas')}</h2><ul class="caja">${docs.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="note">${T('Si te falta alguno, reserva igual. Lo resolvemos en la consulta.')}</p></div>` : ''}</div></section>
 ${pasos(s) ? `<section class="band path"><div class="in"><h2>${T('Cómo lo hacemos')}</h2>${pasos(s)}</div></section>` : ''}
-${dudas.length ? `<section class="band faq"><div class="in two"><h2>${T('Preguntas sobre este servicio')}</h2><div>${acordeon(dudas)}</div></div></section>` : ''}` + agenda(c);
+${dudas.length ? `<section class="band faq"><div class="in two"><h2>${T('Preguntas sobre este servicio')}</h2><div>${acordeon(dudas)}</div>${pregunta(c)}</div></section>` : ''}` + agenda(c);
 }
 
 // Agenda: solo lunes a viernes. Se cierran los 11 festivos federales de EE. UU. y los días que Cristina añada en el panel.

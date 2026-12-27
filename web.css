@@ -89,6 +89,7 @@ a:hover>.cover .ft{scale:1.035}
 .nos{background:var(--sky);padding:0 max(5cqi,20px)}.nos .in{display:grid;grid-template-columns:1.2fr 1fr;gap:5cqi;align-items:end}.nos .t{align-self:center;padding:64px 0}.nos .btn{margin-top:28px}.nos .lead{color:#24414a;font-size:19px}.nos img{width:100%;max-width:460px;justify-self:end}
 .mision{display:grid;grid-template-columns:1fr 1.1fr;gap:6cqi;align-items:center}.mision .values{grid-template-columns:1fr}.list h2 a{text-decoration:none}.list h2 a:hover{text-decoration:underline}.list .tick{margin:16px 0 22px}
 .site .btn.line{white-space:nowrap}
+.faq .two{grid-template-rows:auto 1fr;row-gap:32px}.faq .two>:nth-child(2){grid-area:1/2/span 2}.ask{align-self:start;max-width:380px;background:var(--mist);border-radius:20px;overflow:hidden}.ask .ft{aspect-ratio:2/1;border-radius:0}.ask>div{padding:24px 26px 28px}.ask h3{font:500 23px/1.25 Besley,serif}.faq .ask p{color:var(--mut);margin:8px 0 20px;padding:0}.ask .btn{background:var(--deep)}
 @container(max-width:760px){
  .top img{height:46px}.menu{display:block;margin-left:auto;background:none;border:1.5px solid var(--line);border-radius:999px;min-height:44px;padding:0 18px}
  .top nav{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;flex-direction:column;gap:0;padding:8px 20px 20px;box-shadow:0 14px 20px #0002}.top.open nav{display:flex}.top .btn{display:none}
@@ -115,3 +116,4 @@ a:hover>.cover .ft{scale:1.035}
 @container(max-width:920px){.top .btn{display:none}}@container(max-width:760px){.top .in{gap:12px}}
 /* Un texto que se deja vacío en el panel no ocupa sitio */
 .site :is(h1,h2,h3,p,a,b,li):empty{display:none}
+@container(max-width:760px){.faq .two{grid-template-rows:none}.faq .two>:nth-child(2){grid-area:auto}.ask{max-width:none}}
