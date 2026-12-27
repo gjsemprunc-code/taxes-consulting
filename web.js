@@ -4,7 +4,13 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const LLAVE = 'cpirela-prototipo-2';
 let S = { borrador: copia(INICIAL), publicado: copia(INICIAL), versiones: [], solicitudes: copia(SOLICITUDES), suscritos: [], fotos: {} };
 const ui = { servicio: 0, dia: '', hora: null, hecho: null, cat: '', todo: false }; // todo: la vista previa del panel también muestra borradores
+<<<<<<< HEAD
+const guardar = () => { const g = () => localStorage.setItem(LLAVE, JSON.stringify(S)); try { g(); return true; } catch { } try { soltarFotos(); g(); return true; } catch { aviso('No queda espacio en este navegador para guardar más fotos.'); return false; } };
+// Quita las fotos que ya no usa ni el contenido, ni las versiones, ni Deshacer.
+const soltarFotos = () => { const usa = JSON.stringify([S.borrador, S.publicado, S.versiones, typeof pan === 'object' ? pan.deshacer : '']); for (const k in S.fotos) if (!usa.includes('foto:' + k)) delete S.fotos[k]; };
+=======
 const guardar = () => { try { localStorage.setItem(LLAVE, JSON.stringify(S)); return true; } catch { aviso('No queda espacio en este navegador para guardar más fotos.'); return false; } };
+>>>>>>> 88f5eec7cb53b235a80ef5bc0c601c1d42cfc32b
 const digitos = t => String(t ?? '').replace(/\D/g, ''), marcar = t => digitos(t).replace(/^(\d{10})$/, '1$1'); // diez dígitos sin prefijo: Estados Unidos
 const tel = t => `<a href="tel:+${marcar(t)}">${esc(t)}</a>`;
 const wa = c => { const n = marcar(c.contacto.whatsapp) || marcar(c.contacto.florida); return n && 'https://wa.me/' + n; };
@@ -31,20 +37,29 @@ const hora = h => `${(h % 12) || 12}:00 ${h < 12 ? 'AM' : 'PM'}`;
 function aviso(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(aviso.t); aviso.t = setTimeout(() => e.classList.remove('on'), 3600); }
 
 const PAGS = [['inicio', 'Inicio'], ['servicios', 'Servicios'], ['nosotros', 'Nosotros'], ['blog', 'Blog'], ['contacto', 'Contacto']];
-const foto = (u, alt = '', cls = '') => url(u) ? `<img class="ft ${cls}" src="${url(u)}" alt="${esc(alt)}" loading="lazy">` : '';
+const enc = (o, k = 'foto') => o && o[k + 'X'] != null ? ` style="object-position:${+o[k + 'X'] || 0}% ${+o[k + 'Y'] || 0}%"` : '';
+const foto = (u, alt = '', cls = '', o = null, k = 'foto') => url(u) ? `<img class="ft ${cls}"${enc(o, k)} src="${url(u)}" alt="${esc(alt)}" loading="lazy">` : '';
 
 const cabecera = (c, p) => `<header class="top"><div class="in"><a href="#inicio"><img src="${url(c.general.logo) || 'img/logo.png'}" alt="${T('CPirela Taxes & Consulting, inicio')}"></a>
 <button class="menu" data-a="menu" aria-expanded="false">${T('Menú')}</button><nav aria-label="${T('Principal')}">${PAGS.map(([h, t]) => `<a href="#${h}"${h === p ? ' aria-current="page"' : ''}>${X('general', 'm' + t)}</a>`).join('')}</nav><div class="idi" role="group" aria-label="Idioma / Language">${[['es', 'Español'], ['en', 'English']].map(([v, n]) => `<button data-a="idioma" data-v="${v}" lang="${v}" aria-label="${n}" aria-pressed="${v === idioma}">${v.toUpperCase()}</button>`).join('')}</div><a class="btn" href="#cita">${T('Consulta gratis')}</a></div></header>`;
+<<<<<<< HEAD
+const heroe = c => { const h = c.portada; return `<section class="hero" id="v-portada"><div class="in"><div class="t"><h1>${esc(h.titulo)}</h1><p>${esc(h.texto)}</p><div class="acts"><a class="btn" href="#cita">${esc(h.boton)}</a>${botonWa(c)}</div></div>${url(h.foto) ? `<div class="arch"><img${enc(h)} src="${url(h.foto)}" alt="${esc(h.fotoAlt)}"></div>` : ''}</div></section>`; };
+function situaciones(c) {
+  const l = visibles(c.situaciones); if (!l.length) return '';
+  const destino = id => visibles(c.servicios).some(s => s.id === id) ? 'servicio-' + esc(id) : 'servicios';
+  return `<section class="band sit" id="v-situaciones"><div class="in"><div class="sube">${foto(c.inicio.sitFoto, c.inicio.sitAlt, 'alto', c.inicio, 'sitFoto')}</div><div><h2>${T('¿Cuál es tu situación?')}</h2><p class="lead">${T('Elige la que más se parece a la tuya y te llevamos al servicio que la resuelve.')}</p><ul>${l.map(t => `<li><a href="#${destino(t.servicio)}"><b>${esc(t.texto)}</b><span>${esc(t.detalle)}</span></a></li>`).join('')}</ul></div></div></section>`;
+=======
 const heroe = c => { const h = c.portada; return `<section class="hero" id="v-portada"><div class="in"><div class="t"><h1>${esc(h.titulo)}</h1><p>${esc(h.texto)}</p><div class="acts"><a class="btn" href="#cita">${esc(h.boton)}</a>${botonWa(c)}</div></div>${url(h.foto) ? `<div class="arch"><img src="${url(h.foto)}" alt="${esc(h.fotoAlt)}"></div>` : ''}</div></section>`; };
 function situaciones(c) {
   const l = visibles(c.situaciones); if (!l.length) return '';
   const destino = id => visibles(c.servicios).some(s => s.id === id) ? 'servicio-' + esc(id) : 'servicios';
   return `<section class="band sit" id="v-situaciones"><div class="in"><div class="sube">${foto(c.inicio.sitFoto, c.inicio.sitAlt, 'alto')}</div><div><h2>${T('¿Cuál es tu situación?')}</h2><p class="lead">${T('Elige la que más se parece a la tuya y te llevamos al servicio que la resuelve.')}</p><ul>${l.map(t => `<li><a href="#${destino(t.servicio)}"><b>${esc(t.texto)}</b><span>${esc(t.detalle)}</span></a></li>`).join('')}</ul></div></div></section>`;
+>>>>>>> 88f5eec7cb53b235a80ef5bc0c601c1d42cfc32b
 }
 function servicios(c) {
   const l = visibles(c.servicios); if (!l.length) return ''; const i = Math.min(ui.servicio, l.length - 1), s = l[i];
   return `<section class="band" id="v-servicios" style="padding-top:0"><div class="in"><h2>${T('¿Con qué te ayudamos?')}</h2><div class="svc"><div class="tabs" role="tablist" aria-label="${T('Servicios')}">${l.map((x, n) => `<button role="tab" aria-selected="${n === i}" data-a="servicio" data-n="${n}">${esc(x.nombre)}</button>`).join('')}</div>
-<div class="sheet" role="tabpanel">${foto(s.foto)}<h3>${esc(s.resumen)}</h3>${puntos(s.puntos, 5)}<a class="btn" href="#servicio-${esc(s.id)}">${T('Ver pasos y documentos')}</a></div></div></div></section>`;
+<div class="sheet" role="tabpanel">${foto(s.foto, '', '', s)}<h3>${esc(s.resumen)}</h3>${puntos(s.puntos, 5)}<a class="btn" href="#servicio-${esc(s.id)}">${T('Ver pasos y documentos')}</a></div></div></div></section>`;
 }
 const puntos = (t, n) => `<ul class="tick">${lineas(t).slice(0, n).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
 const partes = t => lineas(t).map(x => { const i = x.indexOf(':'); return i < 0 ? [x, ''] : [x.slice(0, i), x.slice(i + 1).trim()]; });
@@ -59,7 +74,7 @@ function fechas(c) {
 // Blog
 const minutos = p => Math.max(1, Math.ceil(String(p.cuerpo ?? '').split(/\s+/).length / 200));
 const datos = p => `<p class="meta">${p.categoria ? `<span class="cat">${esc(p.categoria)}</span>` : ''}<time datetime="${esc(p.fecha)}">${fmt(fecha(p.fecha), { day: 'numeric', month: 'short', year: 'numeric' })}</time><span>${T('{n} min de lectura', { n: minutos(p) })}</span></p>`;
-const tapa = p => `<div class="cover">${foto(p.foto) || `<span aria-hidden="true">${esc(p.categoria || 'CPirela')}</span>`}</div>`;
+const tapa = p => `<div class="cover">${foto(p.foto, '', '', p) || `<span aria-hidden="true">${esc(p.categoria || 'CPirela')}</span>`}</div>`;
 const tarjeta = p => `<li class="sube"><a href="#post-${esc(p.id)}">${tapa(p)}<h3>${esc(p.titulo)}</h3><p>${esc(p.texto)}</p></a>${datos(p)}</li>`;
 const tarjetas = l => `<ul class="posts">${l.map(tarjeta).join('')}</ul>`;
 const blogInicio = c => visibles(c.blog).length ? `<section class="band" id="v-blog"><div class="in"><div class="fila"><h2>${T('Aprende antes de declarar')}</h2><a href="#blog">${T('Ver todos los artículos')}</a></div>${tarjetas(visibles(c.blog).slice(0, 3))}</div></section>` : '';
@@ -130,7 +145,11 @@ const acordeon = l => l.map(([q, a], i) => `<details${i ? '' : ' open'}><summary
 const preguntas = c => visibles(c.preguntas).length ? `<section class="band faq" id="v-preguntas" style="padding-top:0"><div class="in two"><h2>${T('Consultas comunes')}</h2><div>${acordeon(visibles(c.preguntas).map(q => [q.pregunta, q.respuesta]))}</div></div></section>` : '';
 function servicio(c, id) {
   const s = buscar(c.servicios, id); if (!s) return cab(T('Servicio no disponible'), `<a href="#servicios">${T('Ver todos los servicios')}</a>`);
+<<<<<<< HEAD
+  const dudas = String(s.dudas ?? '').split(/\n\s*\n/).map(b => lineas(b)).filter(b => b.length > 1).map(([q, ...a]) => [q, a.join(' ')]), docs = lineas(s.documentos), img = foto(s.foto, '', 'plana', s);
+=======
   const dudas = String(s.dudas ?? '').split(/\n\s*\n/).map(b => lineas(b)).filter(b => b.length > 1).map(([q, ...a]) => [q, a.join(' ')]), docs = lineas(s.documentos), img = foto(s.foto, '', 'plana');
+>>>>>>> 88f5eec7cb53b235a80ef5bc0c601c1d42cfc32b
   return `<section class="hero svh"><div class="in"${img ? '' : ' style="grid-template-columns:1fr"'}><div class="t"><a class="volver" href="#servicios">${T('Todos los servicios')}</a><h1>${esc(s.nombre)}</h1><p>${esc(s.resumen)}</p><div class="acts"><a class="btn" href="#cita">${T('Consultar gratis')}</a>${botonWa(c)}</div></div>${img}</div></section>
 <section class="band"><div class="in dos"><div><h2>${T('Qué incluye')}</h2>${puntos(s.puntos)}</div>${docs.length ? `<div class="docs sube"><h2>${T('Qué documentos necesitas')}</h2><ul class="caja">${docs.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="note">${T('Si te falta alguno, reserva igual. Lo resolvemos en la consulta.')}</p></div>` : ''}</div></section>
 ${pasos(s) ? `<section class="band path"><div class="in"><h2>${T('Cómo lo hacemos')}</h2>${pasos(s)}</div></section>` : ''}
@@ -164,7 +183,11 @@ function dias(c) { // cuatro semanas completas desde mañana, con la fecha de Fl
 function agenda(c) {
   const l = dias(c), dia = l.find(x => x.f === ui.dia && !x.no) || l.find(x => !x.no), m = x => fmt(x.d, { month: 'long' }), corto = d => fmt(d, { day: 'numeric', month: 'long' }), largo = d => fmt(d, { weekday: 'long', day: 'numeric', month: 'long' });
   const nombre = x => idioma === 'es' || x in UI_EN ? T(x) : T('Cerrado'), fiestas = l.filter(x => x.fiesta).map(x => `${corto(x.d)} (${esc(nombre(x.fiesta))})`).join(', '); // los días que añade Cristina solo tienen nombre en español
+<<<<<<< HEAD
+  return `<section class="band book" id="cita"><div class="in two"><div><h2>${T('Reserva tu consulta gratuita')}</h2><p class="lead">${T('30 minutos con Cristina por Google Meet. Cuéntanos tu caso y sal con los siguientes pasos claros.')}</p>${foto(c.reserva.foto, c.reserva.fotoAlt, 'retrato', c.reserva)}</div>
+=======
   return `<section class="band book" id="cita"><div class="in two"><div><h2>${T('Reserva tu consulta gratuita')}</h2><p class="lead">${T('30 minutos con Cristina por Google Meet. Cuéntanos tu caso y sal con los siguientes pasos claros.')}</p>${foto(c.reserva.foto, c.reserva.fotoAlt, 'retrato')}</div>
+>>>>>>> 88f5eec7cb53b235a80ef5bc0c601c1d42cfc32b
 <div class="card">${ui.hecho ? `<div class="done"><h3>${T('Cita de prueba registrada')}</h3><p>${T('{f}, hora de Florida. Esta es una versión de muestra: la reserva no se ha enviado.', { f: `${corto(fecha(ui.hecho[0]))}, ${hora(+ui.hecho[1])}` })}</p></div><button class="btn line" data-a="otra">${T('Hacer otra reserva')}</button>` : !dia ? `<p>${T('No hay horas disponibles. Escríbenos por WhatsApp.')}</p>` : `<div><p class="mes">${m(l[0]) === m(l[27]) ? m(l[0]) : T('{a} y {b}', { a: m(l[0]), b: m(l[27]) })}</p><div class="sem" aria-hidden="true">${l.slice(0, 7).map(x => `<span>${fmt(x.d, { weekday: 'short' })}</span>`).join('')}</div><div class="pick days" role="group" aria-label="${T('Día')}">${l.map(x => `<button data-a="dia" data-v="${x.f}" aria-pressed="${x === dia}" aria-label="${largo(x.d)}${x.no ? `, ${esc(nombre(x.no))}` : ''}"${x.no ? ` disabled title="${esc(nombre(x.no))}"` : ''}>${x.d.getDate()}</button>`).join('')}</div></div>
 <p class="note">${T('Citas de lunes a viernes.')}${fiestas ? ' ' + T('Cerrado por festivo: {l}.', { l: fiestas }) : ''}</p>
 <div class="pick hours" role="group" aria-label="${T('Hora')}, ${corto(dia.d)}"><p>${largo(dia.d)}</p>${dia.h.map(h => `<button data-a="hora" data-n="${h}" aria-pressed="${h === ui.hora}">${hora(h)}</button>`).join('')}</div><p class="note">${T('Hora de Florida (ET). Versión de muestra: las reservas todavía no se envían.')}</p>
@@ -176,9 +199,15 @@ const cab = (t, l) => `<section class="band path cab"><div class="in"><h1>${t}</
 const valores = t => `<div class="values">${partes(t).map(([a, b]) => `<div><h3>${esc(a)}</h3><p>${esc(b)}</p></div>`).join('')}</div>`;
 const CUERPO = {
   inicio: c => heroe(c) + situaciones(c) + servicios(c) + camino(c) + fechas(c) + cristina(c) + blogInicio(c) + preguntas(c) + recibe(c) + agenda(c),
+<<<<<<< HEAD
+  servicios: c => cab(X('paginas', 'servTitulo'), T('Servicios contables integrales para empresarios, emprendedores y particulares en Estados Unidos.')) + `<section class="band"><ul class="in list">${visibles(c.servicios).map(s => `<li>${foto(s.foto, '', 'sube', s) || '<div></div>'}<div><h2><a href="#servicio-${esc(s.id)}">${esc(s.nombre)}</a></h2><p class="lead">${esc(s.resumen)}</p>${puntos(s.puntos, 4)}<a class="btn line" href="#servicio-${esc(s.id)}">${T('Ver pasos y documentos')}</a></div></li>`).join('')}</ul></section>` + recibe(c) + agenda(c),
+  nosotros: c => `<section class="nos"><div class="in"><div class="t"><h1>${T('Simplificamos tus procesos contables')}</h1><p class="lead">${T('Te ayudamos a alcanzar tus metas con eficiencia, precisión y tranquilidad.')}</p><a class="btn" href="#cita">${T('Hablar con Cristina')}</a></div>${url(c.nosotros.foto) ? `<img src="${url(c.nosotros.foto)}" alt="${esc(c.nosotros.fotoAlt)}">` : ''}</div></section>
+<section class="band" id="v-mision"><div class="in mision">${foto(c.nosotros.misionFoto, '', 'sube', c.nosotros, 'misionFoto')}${valores(c.nosotros.mision)}</div></section><section class="band" id="v-valores" style="padding-top:0"><div class="in"><h2>${T('Cómo trabajamos contigo')}</h2><div style="height:36px"></div>${valores(c.nosotros.valores)}</div></section>` + cristina(c) + agenda(c),
+=======
   servicios: c => cab(X('paginas', 'servTitulo'), T('Servicios contables integrales para empresarios, emprendedores y particulares en Estados Unidos.')) + `<section class="band"><ul class="in list">${visibles(c.servicios).map(s => `<li>${foto(s.foto, '', 'sube') || '<div></div>'}<div><h2><a href="#servicio-${esc(s.id)}">${esc(s.nombre)}</a></h2><p class="lead">${esc(s.resumen)}</p>${puntos(s.puntos, 4)}<a class="btn line" href="#servicio-${esc(s.id)}">${T('Ver pasos y documentos')}</a></div></li>`).join('')}</ul></section>` + recibe(c) + agenda(c),
   nosotros: c => `<section class="nos"><div class="in"><div class="t"><h1>${T('Simplificamos tus procesos contables')}</h1><p class="lead">${T('Te ayudamos a alcanzar tus metas con eficiencia, precisión y tranquilidad.')}</p><a class="btn" href="#cita">${T('Hablar con Cristina')}</a></div>${url(c.nosotros.foto) ? `<img src="${url(c.nosotros.foto)}" alt="${esc(c.nosotros.fotoAlt)}">` : ''}</div></section>
 <section class="band" id="v-mision"><div class="in mision">${foto(c.nosotros.misionFoto, '', 'sube')}${valores(c.nosotros.mision)}</div></section><section class="band" id="v-valores" style="padding-top:0"><div class="in"><h2>${T('Cómo trabajamos contigo')}</h2><div style="height:36px"></div>${valores(c.nosotros.valores)}</div></section>` + cristina(c) + agenda(c),
+>>>>>>> 88f5eec7cb53b235a80ef5bc0c601c1d42cfc32b
   blog: c => cab(X('paginas', 'blogTitulo'), T('Guías para declarar, abrir y mantener tu empresa.')) + listaBlog(c) + recibe(c),
   lista: paginaLista,
   contacto: c => cab(T('Contáctanos'), T('Nos encanta saber de ti. Escríbenos o reserva una hora.')) + `<section class="band"><div class="in two"><div><h2>${T('Déjanos tu mensaje')}</h2><p class="lead">${T('No incluyas tu número de Seguro Social ni documentos fiscales en este formulario.')}</p><p class="note" style="margin-top:14px">${T('Versión de muestra: los mensajes todavía no se envían.')}</p></div><form class="fields" data-f="mensaje"><label>${T('Nombre')}<input id="m-nombre" name="nombre" required autocomplete="name"></label><label>${T('Teléfono')}<input id="m-tel" name="tel" type="tel" required autocomplete="tel"></label><label class="wide">${T('Correo')}<input id="m-correo" name="correo" type="email" required autocomplete="email"></label><label class="wide">${T('Mensaje')}<textarea id="m-texto" name="texto" rows="5" required></textarea></label><button class="btn wide">${T('Enviar mensaje')}</button></form></div></section>` + agenda(c)
