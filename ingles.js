@@ -509,7 +509,7 @@ const UI_EN = {
   'Memorial Day': 'Memorial Day',
   'Juneteenth': 'Juneteenth',
   'Cerrado': 'Closed',
-  'Sin citas en fin de semana': 'No weekend appointments',
+  'Sin citas este día': 'No appointments this day',
   'Ya no disponible': 'No longer available',
   'Completo': 'Fully booked',
   'Reserva tu consulta gratuita': 'Book your free consultation',
@@ -522,7 +522,10 @@ const UI_EN = {
   'Día': 'Day',
   'Hora': 'Time',
   'Citas de lunes a viernes.': 'Appointments Monday to Friday.',
-  'Cerrado por festivo: {l}.': 'Closed for holidays: {l}.',
+  'Citas de lunes a sábado.': 'Appointments Monday to Saturday.',
+  'Citas de lunes a domingo.': 'Appointments Monday to Sunday.',
+  'Citas de lunes a viernes y domingos.': 'Appointments Monday to Friday and Sunday.',
+  'Días cerrados: {l}.': 'Closed: {l}.',
   'Hora de Florida (ET). Versión de muestra: las reservas todavía no se envían.': 'Florida time (ET). Sample version: bookings are not being sent yet.',
   'Nombre': 'Name',
   'Teléfono': 'Phone',
@@ -533,6 +536,8 @@ const UI_EN = {
   'Lunes a viernes': 'Monday to Friday',
   'Sábados': 'Saturday',
   'Sábados cerrado': 'Closed Saturday',
+  'Domingos': 'Sunday',
+  'Domingos cerrado': 'Closed Sunday',
   '{a} a {b}': '{a} to {b}',
   'Escríbenos': 'Write to us',
   'Versión de muestra en revisión.': 'Sample version under review.',
@@ -582,6 +587,12 @@ const inglesInicial = (s, k, v) => { const l = EN_TEXTOS[s]?.[k]; return l ? l.m
 function conIngles(c) {
   // Contenido guardado antes de que existieran estos campos: se completa con los textos iniciales.
   c.contacto.whatsapp ??= c.contacto.florida;
+  if (!c.dias) { // antes el horario estaba en Contacto y los días cerrados, en una lista de texto
+    const k = c.contacto, d = c.dias = JSON.parse(JSON.stringify(INICIAL.dias)); for (const x of ['abre', 'cierra', 'sabAbre', 'sabCierra']) if (k[x]) d[x] = k[x];
+    if (+d.sabCierra <= +d.sabAbre) Object.assign(d, { sabado: false, sabAbre: INICIAL.dias.sabAbre, sabCierra: INICIAL.dias.sabCierra });
+    for (const l of (k.cerrados || '').split('\n')) { const m = l.match(/^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s*(.*)$/); if (m) d.fechas[`${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`] = { abierto: false, nota: m[4].trim() }; }
+    for (const x of ['abre', 'cierra', 'sabAbre', 'sabCierra', 'cerrados']) delete k[x];
+  }
   for (const x in RECORTE) { const [s, k] = x.split('.'); c[s] ??= {}; for (const o of Array.isArray(c[s]) ? c[s] : [c[s]]) { if (INICIAL[s][k]) o[k] ??= INICIAL[s][k]; encuadrar(o, k); } }
   for (const s of ['portada', 'contacto', ...Object.keys(TEXTOS)]) { c[s] ??= {}; for (const k in INICIAL[s]) if (k !== 'en') c[s][k] ??= INICIAL[s][k]; }
   for (const s in TEXTOS) { c[s].en ??= {}; for (const [k, , t, v] of camposDe(s)) if (!esFoto(t)) c[s].en[k] ??= inglesInicial(s, k, v); }

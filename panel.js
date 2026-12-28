@@ -14,13 +14,14 @@ const SEC = {
   ...seccion('nosotros'), ...seccion('paginas'),
   fechas: { t: 'Fechas fiscales', nota: 'Se ordenan solas por fecha. En la portada salen las cinco próximas.', solas: true, pag: 'inicio', ver: 'fechas', uno: 'fecha', nombre: 'nombre', campos: [['nombre', 'Qué vence'], ['quien', 'A quién afecta'], ['fecha', 'Fecha límite', 'date']] },
   ...seccion('reserva'),
-  contacto: { t: 'Contacto y horario', pag: 'inicio', ver: 'contacto', campos: [[['florida', 'Teléfono Florida', '', 'Si lo dejas vacío, no sale en la web'], ['texas', 'Teléfono Texas']], ['whatsapp', 'WhatsApp', '', 'Número que abren los botones de WhatsApp. Con código de país, por ejemplo +1 (954) 555-0100'], ['correo', 'Correo'], ['direccion', 'Dirección', 'area'], [['abre', 'Lunes a viernes, abre', 'hora'], ['cierra', 'Cierra', 'hora']], [['sabAbre', 'Sábados, abre', 'hora', 'Solo informa del horario. No se dan citas en sábado.'], ['sabCierra', 'Cierra', 'hora']], ['cerrados', 'Otros días sin citas', 'area', 'Uno por línea, con día/mes/año. Ejemplo: 24/12/2027 Nochebuena. Los fines de semana y los festivos federales ya están cerrados.'], ['instagram', 'Instagram', '', 'Pega el enlace completo. Las redes vacías no salen en la web'], ['tiktok', 'TikTok'], ['facebook', 'Facebook'], ['youtube', 'YouTube']] },
+  dias: { t: 'Días de atención', pag: 'inicio', ver: 'agenda', campos: [[['abre', 'Lunes a viernes, abre', 'hora'], ['cierra', 'Cierra', 'hora']], [['sabAbre', 'Sábados, abre', 'hora'], ['sabCierra', 'Cierra', 'hora']], [['domAbre', 'Domingos, abre', 'hora'], ['domCierra', 'Cierra', 'hora']]] },
+  contacto: { t: 'Contacto y redes', nota: 'El horario se cambia en <a href="#panel-dias">Días de atención</a>.', pag: 'inicio', ver: 'contacto', campos: [[['florida', 'Teléfono Florida', '', 'Si lo dejas vacío, no sale en la web'], ['texas', 'Teléfono Texas']], ['whatsapp', 'WhatsApp', '', 'Número que abren los botones de WhatsApp. Con código de país, por ejemplo +1 (954) 555-0100'], ['correo', 'Correo'], ['direccion', 'Dirección', 'area'], ['instagram', 'Instagram', '', 'Pega el enlace completo. Las redes vacías no salen en la web'], ['tiktok', 'TikTok'], ['facebook', 'Facebook'], ['youtube', 'YouTube']] },
   ...seccion('general'),
   colores: { t: 'Colores', pag: 'inicio', campos: [['principal', 'Color principal', 'color', 'Fondos oscuros y títulos'], ['acento', 'Color de botones', 'color', 'Usa tonos oscuros: el texto del botón es blanco']] },
   versiones: { t: 'Versiones' }
 };
 // Menú del panel, por grupos.
-const NAV = [['', ['resumen']], ['Mensajes', ['solicitudes', 'suscritos']], ['Contenido', ['fotos', 'portada', 'inicio', 'situaciones', 'servicios', 'blog', 'lista', 'preguntas', 'fechas']], ['Páginas', ['nosotros', 'paginas', 'reserva']], ['Ajustes', ['contacto', 'general', 'colores', 'versiones']]];
+const NAV = [['', ['resumen']], ['Citas y mensajes', ['solicitudes', 'dias', 'suscritos']], ['Contenido', ['fotos', 'portada', 'inicio', 'situaciones', 'servicios', 'blog', 'lista', 'preguntas', 'fechas']], ['Páginas', ['nosotros', 'paginas', 'reserva']], ['Ajustes', ['contacto', 'general', 'colores', 'versiones']]];
 // Todas las fotos de la web, con la página donde se ven.
 const lugares = () => { const b = S.borrador, f = (g, base, k, pag, ver, tipo = 'foto') => ({ g: esc(g), base, pag, ver, campos: [[k, tipo === 'logo' ? 'Logo' : 'Foto', tipo]] }); return [f('Portada', 'portada', 'foto', 'inicio'), f('Inicio: situaciones', 'inicio', 'sitFoto', 'inicio', 'situaciones'), f('Inicio: tarjeta de preguntas', 'inicio', 'pregFoto', 'inicio', 'preguntas'), ...b.servicios.map((x, i) => f(`Servicio: ${x.nombre}`, `servicios.${i}`, 'foto', 'servicio-' + x.id)), f('Inicio: frase de Cristina', 'inicio', 'fraseFoto', 'inicio', 'cita'), f('Nosotros: cabecera', 'nosotros', 'foto', 'nosotros'), f('Nosotros: misión y visión', 'nosotros', 'misionFoto', 'nosotros', 'mision'), f('Reserva de citas', 'reserva', 'foto', 'inicio', 'agenda'), ...b.blog.map((x, i) => f(`Artículo: ${x.titulo}`, `blog.${i}`, 'foto', 'post-' + x.id)), f('Logo', 'general', 'logo', 'inicio', '', 'logo')]; };
 const leer = p => p.split('.').reduce((x, y) => x[y], S.borrador);
@@ -53,6 +54,7 @@ const campos = (base, obj, l) => l.map((f, n) => f.g ? grupo(f, n, campos(f.base
 const camposEn = (base, x, s, l = SEC[s].campos) => l.map((f, n) => f.g ? grupo(f, n, camposEn(base, x, s, f.campos)) : !EN[s].includes(f[0]) ? '' : campo(`${base}.en`, x.en ??= {}, f) + (String(x[f[0]] ?? '').trim() ? `<details class="orig"><summary>Ver en español</summary><p>${esc(x[f[0]])}</p></details>` : '')).join('');
 const pestanas = s => EN[s] ? `<div class="lang"><div role="group" aria-label="Idioma que editas"><button data-a="editar" data-n="0" aria-pressed="${!pan.en}">Español</button><button data-a="editar" data-n="1" aria-pressed="${pan.en}">Inglés</button></div><p>${pan.en ? 'Lo que dejes vacío se verá en español. Fotos, fechas y orden son los mismos en los dos idiomas.' : 'Si cambias un texto, revisa también su versión en inglés.'}</p></div>` : '';
 function editor(s) {
+  if (s === 'dias') return editorDias();
   const d = SEC[s], v = S.borrador[s]; const en = pan.en && EN[s]; if (!d.uno) return `${pestanas(s)}${d.nota ? `<p class="lead2" style="margin-top:0">${d.nota}</p>` : ''}<div class="form">${en ? camposEn(s, v, s) : campos(s, v, d.campos)}</div>`;
   let i = v.findIndex(x => x.id === pan.sel[s]); if (i < 0) i = 0; const x = v[i]; pan.sel[s] = x?.id;
   const sube = s === 'blog' && !en ? `<div class="sube1 fot" data-blog><h2>Subir un blog</h2><p>Elige el archivo HTML de tu blog o arrástralo hasta aquí. Toma solo los colores y las letras de esta web.</p><div class="bot"><label class="b go" for="e-blog">Elegir archivo<input id="e-blog" type="file" accept=".html,.htm,text/html"></label></div></div>` : '';
@@ -61,10 +63,38 @@ function editor(s) {
   return `${pestanas(s)}${sube}${d.nota ? `<p class="lead2" style="margin-top:0">${d.nota}</p>` : ''}<ul class="rows">${v.map((y, n) => `<li class="${n === i ? 'on' : ''}">${url(y.foto) ? `<img src="${url(y.foto)}" alt="">` : ''}<button class="n" data-a="elegir" data-n="${n}"><span data-t="${s}.${n}">${esc(en && y.en?.[d.nombre] || y[d.nombre]) || 'Sin nombre'}</span>${y.visible ? '' : `<small>${s === 'blog' ? 'Borrador' : 'Oculto'}</small>`}${s === 'fechas' && !(fecha(y.fecha) >= hoy()) ? '<small>Ya pasó: no sale en la web</small>' : ''}${faltan(s, y) ? '<small>Falta traducir al inglés</small>' : ''}</button>${d.solas ? '' : `<button class="mv" data-a="subir" data-n="${n}" aria-label="Subir"${n ? '' : ' disabled'}>↑</button><button class="mv" data-a="bajar" data-n="${n}" aria-label="Bajar"${n < v.length - 1 ? '' : ' disabled'}>↓</button>`}</li>`).join('')}<li style="border:0;background:none"><button class="b" data-a="nuevo">Añadir ${d.uno}</button></li></ul>
 ${x ? `<div class="form edit">${rev}${cambia}${en ? camposEn(`${s}.${i}`, x, s) : campos(`${s}.${i}`, x, d.campos)}<label class="chk"><input type="checkbox" id="e-vis" data-p="${s}.${i}.visible"${x.visible ? ' checked' : ''}>${s === 'blog' ? 'Listo para publicar' : 'Mostrar en la web'}</label><div><button class="b bad" data-a="borrar" data-n="${i}">Eliminar</button></div></div>` : ''}`;
 }
+// Días de atención: el horario de cada semana y un calendario para cambiar días sueltos.
+const citasDe = d => { const m = manana(), fin = new Date(m); fin.setDate(fin.getDate() + 35); return d < m || d > fin ? [] : S.solicitudes.filter(x => x.cita?.startsWith(d.toLocaleDateString('es', { day: 'numeric', month: 'long' }) + ', ')); }; // la web solo da citas para las próximas cuatro semanas
+const conCitas = l => { const n = l.flatMap(citasDe).length; return n ? ` Ojo: ya hay ${n === 1 ? 'una cita' : n + ' citas'}. Revisa Solicitudes y avisa a la persona.` : ''; };
+const proximos = w => { const m = manana(); return Array.from({ length: 35 }, (_, i) => new Date(m.getFullYear(), m.getMonth(), m.getDate() + i)).filter(d => d.getDay() === w && !S.borrador.dias.fechas[iso(d)]); };
+const mesDe = t => { const [a, m] = t.split('-').map(Number); return new Date(a, m - 1, 1); };
+function editorDias() {
+  const k = S.borrador.dias, m0 = manana(), base = 'dias', [sem, sab, dom] = SEC.dias.campos, par = l => `<div class="r">${l.map(x => campo(base, k, x)).join('')}</div>`;
+  const fin = (p, t, l) => `<label class="chk"><input type="checkbox" id="e-dias-${p}" data-p="dias.${p}"${k[p] ? ' checked' : ''}>${t}</label>${k[p] ? par(l) : ''}`;
+  if (!pan.mes || pan.mes < iso(m0).slice(0, 7)) pan.mes = iso(m0).slice(0, 7); if (pan.dia && fecha(pan.dia) < m0) pan.dia = '';
+  const m = mesDe(pan.mes), n = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate(), hueco = (m.getDay() + 6) % 7, largo = d => d.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const celda = d => { const f = iso(d), h = horario(k, d), c = citasDe(d).length; return `<button data-a="eldia" data-v="${f}" class="${h.abierto ? 'si' : 'no'}${h.cambio ? ' mio' : ''}" aria-pressed="${f === pan.dia}" aria-label="${largo(d)}, ${h.abierto ? 'abierto' : 'cerrado'}${h.cambio ? ', cambiado por ti' : ''}${c ? `, ${c} ${c === 1 ? 'cita' : 'citas'}` : ''}"${d < m0 ? ' disabled' : ''}>${d.getDate()}<small>${d < m0 ? '' : c ? `${c} ${c === 1 ? 'cita' : 'citas'}` : h.abierto ? 'Abierto' : 'Cerrado'}</small></button>`; };
+  return `<div class="form"><section class="gr"><h2>Horario de cada semana</h2>${par(sem)}${fin('sabado', 'Atiendo los sábados', sab)}${fin('domingo', 'Atiendo los domingos', dom)}</section>
+<section class="gr" id="calen"><h2>Calendario</h2><p>Pulsa un día para abrirlo, cerrarlo o cambiar sus horas. Lo que cambies aquí vale solo para ese día. Los festivos federales salen cerrados.</p>
+<div class="mesb"><button class="b" data-a="mes" data-n="-1" aria-label="Mes anterior"${pan.mes <= iso(m0).slice(0, 7) ? ' disabled' : ''}>←</button><b role="status">${m.toLocaleDateString('es', { month: 'long', year: 'numeric' })}</b><button class="b" data-a="mes" data-n="1" aria-label="Mes siguiente">→</button></div>
+<div class="cale"><div class="cs" aria-hidden="true">${['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'].map(x => `<span>${x}</span>`).join('')}</div><div class="cd" role="group" aria-label="Días del mes">${'<span></span>'.repeat(hueco)}${Array.from({ length: n }, (_, i) => celda(new Date(m.getFullYear(), m.getMonth(), i + 1))).join('')}</div></div>
+<p class="ley"><span class="si">Abierto</span><span class="no">Cerrado</span><span class="mio">Cambiado por ti</span></p>${pan.dia ? fichaDia(k, fecha(pan.dia), largo) : ''}</section>
+<section class="gr"><h2>Cerrar varios días seguidos</h2><p>Para vacaciones o viajes.</p><div class="r"><label for="r-desde">Desde<input id="r-desde" type="date" min="${iso(m0)}"></label><label for="r-hasta">Hasta<input id="r-hasta" type="date" min="${iso(m0)}"></label></div><label for="r-nota">Motivo<input id="r-nota" type="text"><small>Opcional. Se ve en la web, por ejemplo: Vacaciones</small></label><div class="bs"><button class="b go" data-a="rango" data-n="1">Cerrar estos días</button><button class="b" data-a="rango" data-n="0">Volver al horario normal</button></div></section></div>`;
+}
+function fichaDia(k, d, largo) {
+  const f = iso(d), x = k.fechas[f], n = normal(k, d), h = horario(k, d), c = citasDe(d), t = largo(d), b = (a, v, go) => `<button class="b${go ? ' go' : ''}" data-a="${a}">${v}</button>`;
+  const porque = h.abierto ? `Abierto, de ${hora(+h.abre)} a ${hora(+h.cierra)}` : x ? 'Cerrado por ti' : n.fiesta ? `Cerrado por festivo: ${n.fiesta}` : 'Cerrado: no atiendes este día de la semana';
+  return `<div class="ficha" id="ficha"><h3>${t[0].toUpperCase() + t.slice(1)}</h3><p>${porque}.</p>${c.length ? `<p><b>Citas reservadas:</b> ${c.map(y => `${esc(y.nombre)}, ${esc(y.cita.split(', ').pop())}`).join('; ')}</p>` : ''}
+${x?.abierto ? `<div class="r">${campo(`dias.fechas.${f}`, x, ['abre', 'Abre este día', 'hora'])}${campo(`dias.fechas.${f}`, x, ['cierra', 'Cierra', 'hora'])}</div>` : x ? campo(`dias.fechas.${f}`, x, ['nota', 'Motivo', '', 'Opcional. Se ve en la web']) : ''}
+<div class="bs">${h.abierto || x?.abierto ? b('cerrardia', 'Cerrar este día', true) : b('abrirdia', 'Abrir este día', true)}${!x && h.abierto ? b('horasdia', 'Cambiar las horas de este día') : ''}${x && x.abierto === n.abierto ? b('normaldia', 'Volver al horario normal') : ''}</div></div>`;
+}
+const ponerDia = (f, x) => { recordar(); const l = S.borrador.dias.fechas; if (x) l[f] = x; else delete l[f]; guardar(); panel(); previa(true); $('#ficha .b')?.focus({ preventScroll: true }); };
+const abierto = n => ({ abierto: true, ...(+n.cierra > +n.abre ? { abre: n.abre, cierra: n.cierra } : { abre: '8', cierra: '12' }) });
+function verDia(f) { pan.dia = f; pan.mes = f.slice(0, 7); panel(); $('#ficha')?.scrollIntoView({ block: 'nearest' }); $(`.cd [data-v="${f}"]`)?.focus({ preventScroll: true }); }
 const buzon = () => `<p class="lead2">Llegan aquí los mensajes y las citas de la web. Las tres primeras personas son ejemplos. Si se cancela una cita, elimínala para liberar esa hora.</p><ul class="inbox">${S.solicitudes.map(l => `<li><div class="h"><b>${esc(l.nombre)}</b>${l.cita ? `<span class="tag">Cita: ${esc(l.cita)}</span>` : ''}${l.idioma === 'en' ? '<span class="tag">Escribió en inglés</span>' : ''}<span>${esc(l.hace)}</span></div><p>${esc(l.texto)}</p><p>${tel(l.tel)} &nbsp; <a href="mailto:${esc(l.correo)}">${esc(l.correo)}</a></p><div class="f"><select id="l-${esc(l.id)}" data-lead="${esc(l.id)}" aria-label="Estado de ${esc(l.nombre)}">${['Nueva', 'Contactada', 'Cerrada'].map(e => `<option${e === l.estado ? ' selected' : ''}>${e}</option>`).join('')}</select><a class="b" href="https://wa.me/${marcar(l.tel)}">WhatsApp</a><button class="b bad" data-a="borrarsol" data-v="${esc(l.id)}">Eliminar</button></div></li>`).join('')}</ul>`;
 const suscritos = () => `<p class="lead2">Personas que se apuntaron en la web. En la versión final se conectan con el servicio que envía los correos.</p>${S.suscritos.length ? `<ul class="rows">${S.suscritos.map((x, i) => `<li><span class="n">${esc(x.correo)}<small>${esc(x.t)}${x.idioma === 'en' ? ', en inglés' : ''}</small></span><button class="mv" style="width:auto;padding:0 16px;font-size:15px" data-a="baja" data-n="${i}">Dar de baja</button></li>`).join('')}</ul><button class="b" data-a="csv">Descargar para Excel (CSV)</button>` : '<p>Todavía no hay suscripciones. Prueba el formulario del blog y aparecerá aquí.</p>'}`;
 const resumen = () => `<div class="stat"><a href="#panel-solicitudes"><b>${nuevas()}</b>solicitudes nuevas</a><a href="#panel-blog"><b>${S.borrador.blog.filter(x => !x.visible).length}</b>artículos en borrador</a><a href="#panel-suscritos"><b>${S.suscritos.length}</b>suscriptores del boletín</a></div>
-<h2>Accesos rápidos</h2><ul class="rows">${[['fotos', 'Cambiar una foto', 'Todas las fotos de la web, en un solo sitio.'], ['portada', 'Cambiar la portada', 'Título, textos, foto y cifras.'], ['blog', 'Terminar un artículo', 'Hay borradores que todavía no se ven en la web.'], ['servicios', 'Editar un servicio', 'Foto, pasos, documentos y preguntas.'], ['fechas', 'Actualizar las fechas fiscales', 'Las próximas cinco aparecen en la portada.'], ['contacto', 'Revisar teléfonos y horario', 'Un solo cambio actualiza toda la web.']].map(([h, a, b]) => `<li><a class="n" style="text-decoration:none" href="#panel-${h}">${a}<small>${b}</small></a></li>`).join('')}</ul>`;
+<h2>Accesos rápidos</h2><ul class="rows">${[['fotos', 'Cambiar una foto', 'Todas las fotos de la web, en un solo sitio.'], ['portada', 'Cambiar la portada', 'Título, textos, foto y cifras.'], ['blog', 'Terminar un artículo', 'Hay borradores que todavía no se ven en la web.'], ['servicios', 'Editar un servicio', 'Foto, pasos, documentos y preguntas.'], ['fechas', 'Actualizar las fechas fiscales', 'Las próximas cinco aparecen en la portada.'], ['dias', 'Abrir o cerrar días de atención', 'Horario, fines de semana y vacaciones.'], ['contacto', 'Revisar teléfonos y correo', 'Un solo cambio actualiza toda la web.']].map(([h, a, b]) => `<li><a class="n" style="text-decoration:none" href="#panel-${h}">${a}<small>${b}</small></a></li>`).join('')}</ul>`;
 const versiones = () => S.versiones.length ? `<p class="lead2">Restaurar carga la versión como borrador. La web cambia cuando pulses Publicar.</p><ul class="rows">${S.versiones.map((v, i) => `<li><span class="n">${esc(v.t)}<small>${i ? '' : 'Es la que se ve ahora en la web'}</small></span><button class="mv" style="width:auto;padding:0 16px;font-size:15px" data-a="restaurar" data-n="${i}">Restaurar</button></li>`).join('')}</ul><button class="b" data-a="original">Volver al contenido inicial</button>` : '<p class="lead2">Todavía no has publicado cambios. Edita algo, pulsa Publicar y aparecerá aquí.</p>';
 
 function estado() { const p = pendiente(), e = $('#est'); if (!e) return; e.textContent = p ? 'Hay cambios sin publicar' : 'Todo publicado'; e.classList.toggle('on', p); $('#pub').disabled = !p; $('#des').disabled = !pan.deshacer.length; }
@@ -72,7 +102,7 @@ function previa(ir) {
   const m = $('#marco'); if (!m) return; const y = m.scrollTop, d0 = SEC[pan.sec], d = d0.campos[0].g ? d0.campos[pan.g] || d0.campos[0] : d0, w = pan.movil ? 390 : 1180;
   const uno = { 'servicio-*': S.borrador.servicios[0], 'post-*': S.borrador.blog[0] }[d.pag], pag = d.ruta ? d.ruta + pan.sel[pan.sec] : d.pag.endsWith('*') ? uno ? d.pag.replace('*', uno.id) : 'inicio' : d.pag;
   const v = $('#verweb'); if (v) v.href = `index.html?lang=${pan.en && EN[pan.sec] ? 'en' : 'es'}#${pag}`;
-  ui.todo = true; idioma = pan.en && EN[pan.sec] ? 'en' : 'es'; previa.pag = pag; m.innerHTML = sitio(S.borrador, pag); ui.todo = false; idioma = 'es'; const s = m.firstChild; s.setAttribute('aria-hidden', 'true'); for (const e of s.querySelectorAll('a,button,input,textarea,summary')) e.tabIndex = -1; s.style.width = w + 'px';
+  ui.todo = true; idioma = pan.en && EN[pan.sec] ? 'en' : 'es'; previa.pag = pag; m.innerHTML = sitio(S.borrador, pag); ui.todo = false; idioma = 'es'; const s = m.firstChild; s.setAttribute('aria-hidden', 'true'); for (const e of s.querySelectorAll('a,button,input,textarea,summary')) e.tabIndex = -1; for (const e of s.querySelectorAll('.days :disabled')) { e.disabled = false; e.classList.add('nd'); } s.style.width = w + 'px';
   s.style.zoom = Math.min(1, (m.clientWidth - 32) / w);
   if (ir) { const o = d.ver && $(d.ver === 'agenda' ? '#cita' : '#v-' + d.ver, s); m.scrollTop = o ? o.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 10 : 0; } else m.scrollTop = y;
 }
@@ -83,7 +113,7 @@ function panel(ir) {
 <div class="work"><div class="bar"><h1>${d.t}</h1><span class="st" id="est" role="status"></span>${d.campos ? `<button class="b solo" data-a="ver">${pan.ver ? 'Editar' : 'Vista previa'}</button>` : ''}<a class="b" id="verweb" data-a="verweb" href="index.html" target="_blank">Ver la web</a><button class="b" id="des" data-a="deshacer">Deshacer</button><button class="b go" id="pub" data-a="publicar">Publicar</button></div>
 ${cuerpo ? `<div class="body">${cuerpo()}</div>` : `<div class="split"><div class="body">${editor(s)}</div><div class="pv"><div class="pvb"><span>Vista previa. <b>Pulsa lo que quieras cambiar</b></span><button data-a="disp" data-n="0" aria-pressed="${!pan.movil}">Ordenador</button><button data-a="disp" data-n="1" aria-pressed="${pan.movil}">Móvil</button></div><div id="marco"></div></div></div>`}</div></div>`;
   $('.body').scrollTop = y; const nav = $('.side'), act = $('[aria-current]', nav); nav.scrollLeft = sx; if (ir && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = act.offsetLeft - 60;
-  estado(); previa(ir);
+  estado(); previa(ir || s === 'dias');
 }
 
 function ruta() {
@@ -104,7 +134,7 @@ function publicarYa() {
   if (guardar()) return true; S.publicado = p; S.versiones = v; guardar(); return false;
 }
 // Pulsar en la vista previa abre el campo de ese texto o esa foto. Se busca por contenido; si se repite, decide el bloque donde está.
-const BLOQUES = [['.top', ['general']], ['#v-portada', ['portada', 'general']], ['#v-situaciones', ['situaciones', 'inicio']], ['#v-servicios', ['servicios', 'inicio']], ['#v-camino', ['servicios', 'inicio']], ['#v-fechas', ['fechas', 'inicio']], ['#v-cita', ['portada', 'inicio']], ['#v-blog,#v-lista', ['blog', 'inicio', 'paginas']], ['#v-preguntas', ['preguntas', 'inicio']], ['#v-recibe', ['lista', 'inicio']], ['#cita', ['reserva', 'contacto']], ['#v-contacto', ['contacto', 'general']], ['#v-hoja', ['lista', 'paginas']], ['#v-diagrama', ['paginas']]];
+const BLOQUES = [['.top', ['general']], ['#v-portada', ['portada', 'general']], ['#v-situaciones', ['situaciones', 'inicio']], ['#v-servicios', ['servicios', 'inicio']], ['#v-camino', ['servicios', 'inicio']], ['#v-fechas', ['fechas', 'inicio']], ['#v-cita', ['portada', 'inicio']], ['#v-blog,#v-lista', ['blog', 'inicio', 'paginas']], ['#v-preguntas', ['preguntas', 'inicio']], ['#v-recibe', ['lista', 'inicio']], ['#cita', ['reserva', 'dias']], ['#v-contacto', ['contacto', 'general']], ['#v-hoja', ['lista', 'paginas']], ['#v-diagrama', ['paginas']]];
 const DEPAGINA = { servicio: ['servicios', 'paginas'], servicios: ['servicios', 'paginas'], post: ['blog', 'paginas'], blog: ['blog', 'paginas'], nosotros: ['nosotros'], lista: ['lista', 'paginas'], contacto: ['paginas', 'reserva'], inicio: ['portada', 'inicio'] };
 const limpio = t => String(t ?? '').replace(/\*\*/g, '').replace(/\[([^\]]+)\]\(https?:[^\s()]+\)/g, '$1').replace(/\s+/g, ' ').trim(), trozos = v => lineas(v).flatMap(l => { if (/^\|.+\|$/.test(l)) return celdas(l).map(limpio); l = l.replace(/^(## |- |> |\[whatsapp\] |\[nota\] )/, ''); const i = l.indexOf(':'); return i < 0 ? [l] : [l, l.slice(0, i), l.slice(i + 1)]; }).map(limpio);
 function indice(en) {
@@ -123,7 +153,7 @@ function buscarCampo(el, en) {
   const t0 = limpio(el.textContent), red = el.closest('.foot') && todo.find(x => x.k === t0.toLowerCase()); if (red) return red;
   const dentro = todo.filter(x => !esFoto(x.tipo) && pref.includes(x.s) && limpio(x.v).length > 8 && t0.includes(limpio(x.v))).sort((p, q) => limpio(q.v).length - limpio(p.v).length)[0]; if (dentro && t0.length < 400 && !el.closest('.foot div:has(>br)')) return dentro;
   if (el.closest('.foot') && /\d (AM|PM)/.test(t0)) return todo.find(x => x.k === 'abre');
-  if (el.closest('.days,.hours,.mes,.sem')) return todo.find(x => x.k === 'abre'); if (el.closest('.nums')) return todo.find(x => x.k === 'casos');
+  if (el.closest('.days,.hours,.mes,.sem,.semana')) return todo.find(x => x.k === 'abre'); if (el.closest('.nums')) return todo.find(x => x.k === 'casos');
   return mejor(todo.filter(x => pref.includes(x.s)));
 }
 function irCampo(x) {
@@ -150,6 +180,20 @@ const ACC = {
   dia(b) { ui.dia = b.dataset.v; ui.hora = null; rehacerAgenda(); $(`.days [data-v="${ui.dia}"]`)?.focus({ preventScroll: true }); },
   hora(b, n) { ui.hora = n; rehacerAgenda(); $(`.hours [data-n="${n}"]`)?.focus({ preventScroll: true }); },
   otra() { ui.hecho = null; ui.hora = null; rehacerAgenda(); },
+  mes(b, n) { const m = mesDe(pan.mes); m.setMonth(m.getMonth() + n); pan.mes = iso(m).slice(0, 7); panel(); ($(`[data-a=mes][data-n="${n}"]:enabled`) || $('[data-a=mes]:enabled')).focus({ preventScroll: true }); },
+  eldia(b) { verDia(b.dataset.v); },
+  abrirdia() { const n = normal(S.borrador.dias, fecha(pan.dia)); ponerDia(pan.dia, n.abierto ? null : abierto(n)); aviso('Día abierto. Pulsa Publicar para que salga en la web.'); },
+  cerrardia() { const d = fecha(pan.dia); ponerDia(pan.dia, normal(S.borrador.dias, d).abierto ? { abierto: false, nota: '' } : null); aviso('Día cerrado. Pulsa Publicar para que salga en la web.' + conCitas([d])); },
+  horasdia() { ponerDia(pan.dia, abierto(normal(S.borrador.dias, fecha(pan.dia)))); $('#ficha select')?.focus({ preventScroll: true }); },
+  normaldia() { ponerDia(pan.dia); },
+  rango(b, n) {
+    const a = $('#r-desde').value, z = $('#r-hasta').value || a, nota = $('#r-nota').value.trim(), l = []; if (!a) return aviso('Elige desde qué día.'); if (z < a) return aviso('La fecha final es anterior a la primera.');
+    if (fecha(a) < manana()) return aviso('Elige fechas a partir de mañana.');
+    for (const d = fecha(a); iso(d) <= z && l.length <= 366; d.setDate(d.getDate() + 1)) l.push(new Date(d)); if (l.length > 366) return aviso('Elige como mucho un año.');
+    recordar(); const o = S.borrador.dias.fechas; for (const d of l) if (n) o[iso(d)] = { abierto: false, nota }; else delete o[iso(d)];
+    pan.dia = ''; pan.mes = a.slice(0, 7); guardar(); panel(); previa(true); $('#calen').scrollIntoView({ block: 'nearest' });
+    aviso(`${n ? (l.length === 1 ? 'Un día cerrado' : l.length + ' días cerrados') : 'Esos días vuelven al horario normal'}. Pulsa Publicar para que salga en la web.` + (n ? conCitas(l) : ''));
+  },
   elegir(b, n) { pan.sel[pan.sec] = lista()[n].id; panel(); $('.edit')?.scrollIntoView({ block: 'nearest' }); previa(true); },
   mover(n, k) { recordar(); const l = lista(), [x] = l.splice(n, 1); l.splice(n + k, 0, x); pan.sel[pan.sec] = x.id; guardar(); panel(); },
   subir(b, n) { ACC.mover(n, -1); }, bajar(b, n) { ACC.mover(n, 1); },
@@ -166,7 +210,9 @@ const ACC = {
 };
 // La vista previa no navega: cada pulsación lleva al campo.
 document.addEventListener('mousedown', e => { if (e.target.closest?.('#marco .site')) e.preventDefault(); });
-document.addEventListener('click', e => { const s = e.target.closest?.('#marco .site'); if (!s) return; e.preventDefault(); e.stopPropagation(); const x = buscarCampo(e.target, !!(pan.en && EN[pan.sec])); if (x) irCampo(x); }, true);
+document.addEventListener('click', e => { const s = e.target.closest?.('#marco .site'); if (!s) return; e.preventDefault(); e.stopPropagation();
+  const dia = e.target.closest('.days button')?.dataset.v; if (dia && fecha(dia) >= manana()) { pan.sec = 'dias'; pan.ver = false; history.pushState(null, '', '#panel-dias'); return verDia(dia); }
+  const x = buscarCampo(e.target, !!(pan.en && EN[pan.sec])); if (x) irCampo(x); }, true);
 document.addEventListener('dragover', e => { if ('panel' in document.body.dataset) e.preventDefault(); });
 document.addEventListener('drop', e => { if (!('panel' in document.body.dataset)) return; e.preventDefault(); if (e.target.closest?.('[data-blog]') && e.dataTransfer?.files[0]) return subirBlog(e.dataTransfer.files[0]); const z = e.target.closest?.('[data-suelta]'), a = e.dataTransfer?.files[0]; if (z && a) subirFoto(a, z.dataset.suelta, 'logo' in z.dataset); });
 document.addEventListener('toggle', e => { const d = e.target; if (d.dataset?.enc) { if (d.open) pan.enc = d.dataset.enc; else if (pan.enc === d.dataset.enc) pan.enc = ''; } }, true);
@@ -185,15 +231,15 @@ document.addEventListener('input', e => {
 });
 // Avisa de lo que la web no podrá mostrar bien, sin impedir el cambio.
 function revisar(t) {
-  const k = t.dataset.p.split('.').pop(), v = t.value.trim(), c = S.borrador.contacto;
+  const k = t.dataset.p.split('.').pop(), v = t.value.trim(), p = t.dataset.p;
   if (t.type === 'color') { const [r, g, b] = [1, 3, 5].map(i => { const x = parseInt(v.slice(i, i + 2), 16) / 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); if (1.05 / (.2126 * r + .7152 * g + .0722 * b + .05) < 4.5) aviso('Ese color es claro: el texto blanco encima se leerá mal.'); }
-  if ((k === 'abre' || k === 'cierra') && +c.cierra <= +c.abre) aviso('La hora de cierre no es posterior a la de apertura: la web dirá «Cerrado» y no dará citas.');
-  if (k === 'cerrados') { const mal = lineas(v).find(l => { const m = l.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(\s|$)/), d = m && new Date(+m[3], m[2] - 1, +m[1]); return !m || d.getDate() !== +m[1] || d.getMonth() !== m[2] - 1; }); if (mal) aviso(`No entiendo «${mal}». Escribe día/mes/año, por ejemplo 24/12/2027.`); }
+  if (/^dias\..*(abre|cierra)$/i.test(p)) { const o = leer(p.split('.').slice(0, -1).join('.')), q = k.replace(/abre$|cierra$/i, ''), g = x => +o[q ? q + x : x.toLowerCase()]; if (g('Cierra') <= g('Abre')) aviso('La hora de cierre no es posterior a la de apertura: la web dirá «Cerrado» y no dará citas.'); }
+  if ((k === 'sabado' || k === 'domingo') && !t.checked) { const x = conCitas(proximos(k === 'domingo' ? 0 : 6)); if (x) aviso(x.trim()); }
   if (['instagram', 'tiktok', 'facebook', 'youtube'].includes(k) && v && !enlace(v)) aviso('Ese enlace no es válido y no saldrá en la web.');
   if (['florida', 'texas', 'whatsapp'].includes(k) && v && digitos(v).length < 10) aviso('A ese teléfono le faltan números.');
 }
 document.addEventListener('change', e => {
-  const t = e.target; if (t.dataset.p) { revisar(t); antes = JSON.stringify(S.borrador); if (t.type === 'checkbox') { guardar(); panel(); } }
+  const t = e.target; if (t.dataset.p) { revisar(t); antes = JSON.stringify(S.borrador); if (t.type === 'checkbox' || t.tagName === 'SELECT' && t.dataset.p.startsWith('dias.')) { const id = t.id; guardar(); panel(); document.getElementById(id)?.focus({ preventScroll: true }); } }
   if (t.dataset.lead) { S.solicitudes.find(x => x.id === t.dataset.lead).estado = t.value; guardar(); panel(); }
   if ((t.id === 'e-blog' || t.id === 'e-reemplazo') && t.files[0]) { const a = t.files[0]; t.value = ''; subirBlog(a, t.dataset.id); }
   if (t.dataset.foto && t.files[0]) subirFoto(t.files[0], t.dataset.foto, 'logo' in t.dataset);

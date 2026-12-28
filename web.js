@@ -148,10 +148,10 @@ ${pasos(s) ? `<section class="band path"><div class="in"><h2>${T('Cómo lo hacem
 ${dudas.length ? `<section class="band faq"><div class="in two"><h2>${T('Preguntas sobre este servicio')}</h2><div>${acordeon(dudas)}</div>${pregunta(c)}</div></section>` : ''}` + agenda(c);
 }
 
-// Agenda: solo lunes a viernes. Se cierran los 11 festivos federales de EE. UU. y los días que Cristina añada en el panel.
+// Agenda. Los días y las horas salen de «Días de atención»; los 11 festivos federales de EE. UU. se cierran solos, salvo que Cristina abra alguno en el panel.
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 function festivos(a) {
-  const r = {}, fijo = (m, d, t) => { const x = new Date(a, m, d), w = x.getDay(); if (w === 6) x.setDate(d - 1); if (w === 0) x.setDate(d + 1); r[iso(x)] = t; }; // en fin de semana se guarda el viernes o el lunes
+  const r = {}, fijo = (m, d, t) => { const x = new Date(a, m, d), w = x.getDay(); if (w === 6) x.setDate(d - 1); if (w === 0) x.setDate(d + 1); r[iso(x)] = t; r[iso(new Date(a, m, d))] = t; }; // si cae en fin de semana, se cierran ese día y el viernes o el lunes
   const enesimo = (m, w, n, t) => { const x = new Date(a, m, 1); x.setDate(1 + (w - x.getDay() + 7) % 7 + (n - 1) * 7); r[iso(x)] = t; };
   fijo(0, 1, 'Año Nuevo'); enesimo(0, 1, 3, 'Día de Martin Luther King'); enesimo(1, 1, 3, 'Día de los Presidentes'); const m = new Date(a, 5, 0); m.setDate(m.getDate() - (m.getDay() + 6) % 7); r[iso(m)] = 'Memorial Day';
   fijo(5, 19, 'Juneteenth'); fijo(6, 4, 'Día de la Independencia'); enesimo(8, 1, 1, 'Día del Trabajo'); enesimo(9, 1, 2, 'Día de Colón'); fijo(10, 11, 'Día de los Veteranos'); enesimo(10, 4, 4, 'Acción de Gracias'); fijo(11, 25, 'Navidad');
@@ -160,28 +160,41 @@ function festivos(a) {
 // La cita se guarda siempre en español, que es como la lee Cristina en el panel.
 const claveCita = (d, h) => d.toLocaleDateString('es', { day: 'numeric', month: 'long' }) + ', ' + hora(h);
 const ocupadas = () => S.solicitudes.filter(x => x.cita).map(x => x.cita);
-function dias(c) { // cuatro semanas completas desde mañana, con la fecha de Florida
-  const k = c.contacto, manana = fecha(new Date().toLocaleDateString('sv', { timeZone: 'America/New_York' })), r = []; manana.setDate(manana.getDate() + 1);
-  const d = new Date(manana); d.setDate(d.getDate() + (d.getDay() === 6 ? 2 : d.getDay() === 0 ? 1 : 1 - d.getDay()));
-  const a = d.getFullYear(), libres = { ...festivos(a), ...festivos(a + 1), ...festivos(a + 2) }, ocup = ocupadas(), n = Math.max(0, +k.cierra - +k.abre);
-  for (const l of (k.cerrados || '').split('\n')) { const m = l.match(/^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s*(.*)$/); if (m) libres[iso(new Date(+m[3], m[2] - 1, +m[1]))] = m[4] || 'Cerrado'; }
+const manana = () => { const d = fecha(new Date().toLocaleDateString('sv', { timeZone: 'America/New_York' })); d.setDate(d.getDate() + 1); return d; }; // con la fecha de Florida
+const festivo = d => festivos(d.getFullYear())[iso(d)] || festivos(d.getFullYear() + 1)[iso(d)] || '';
+// Horario de un día sin contar los cambios hechos en el calendario.
+function normal(k, d) {
+  const w = d.getDay(), [abre, cierra, si] = w === 6 ? [k.sabAbre, k.sabCierra, k.sabado] : w === 0 ? [k.domAbre, k.domCierra, k.domingo] : [k.abre, k.cierra, true], f = festivo(d), atiende = si && +cierra > +abre;
+  return { abre, cierra, atiende, fiesta: f, abierto: atiende && !f, motivo: f || (atiende ? '' : 'Sin citas este día') };
+}
+// Horario definitivo: lo que diga el calendario manda sobre los días de la semana y los festivos.
+function horario(k, d) {
+  const n = normal(k, d), x = k.fechas[iso(d)]; if (!x) return n;
+  return x.abierto ? { ...n, abre: x.abre, cierra: x.cierra, abierto: +x.cierra > +x.abre, motivo: +x.cierra > +x.abre ? '' : 'Cerrado', cambio: true } : { ...n, abierto: false, motivo: x.nota.trim() || 'Cerrado', cambio: true };
+}
+function dias(c) { // cuatro semanas completas, de lunes a domingo
+  const m = manana(), d = new Date(m), ocup = ocupadas(), r = []; d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+  const resto = Array.from({ length: 7 }, (_, i) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + i)).filter(x => x >= m); if (!resto.some(x => horario(c.dias, x).abierto)) d.setDate(d.getDate() + 7); // esta semana ya no quedan días
   for (let i = 0; i < 28; i++, d.setDate(d.getDate() + 1)) {
-    const f = iso(d), w = d.getDay(), x = { f, d: new Date(d), h: [], no: w === 0 || w === 6 ? 'Sin citas en fin de semana' : libres[f] || (d < manana ? 'Ya no disponible' : '') };
-    if (!x.no) { x.h = Array.from({ length: n }, (_, j) => +k.abre + j).filter(h => !ocup.includes(claveCita(x.d, h))); if (!x.h.length) x.no = 'Completo'; }
-    if (w && w < 6 && libres[f]) x.fiesta = libres[f]; r.push(x);
+    const k = horario(c.dias, d), x = { f: iso(d), d: new Date(d), h: [], no: d < m ? 'Ya no disponible' : k.motivo };
+    if (!x.no) { for (let h = +k.abre; h < +k.cierra; h++) if (!ocup.includes(claveCita(x.d, h))) x.h.push(h); if (!x.h.length) x.no = 'Completo'; }
+    if (d >= m && k.atiende && !k.abierto) x.cerrado = k.motivo; r.push(x);
   }
   return r;
 }
 function agenda(c) {
   const l = dias(c), dia = l.find(x => x.f === ui.dia && !x.no) || l.find(x => !x.no), m = x => fmt(x.d, { month: 'long' }), corto = d => fmt(d, { day: 'numeric', month: 'long' }), largo = d => fmt(d, { weekday: 'long', day: 'numeric', month: 'long' });
-  const nombre = x => idioma === 'es' || x in UI_EN ? T(x) : T('Cerrado'), fiestas = l.filter(x => x.fiesta).map(x => `${corto(x.d)} (${esc(nombre(x.fiesta))})`).join(', '); // los días que añade Cristina solo tienen nombre en español
+  const nombre = x => idioma === 'es' || x in UI_EN ? T(x) : T('Cerrado'), k = c.dias; // los días que añade Cristina solo tienen nombre en español
+  const cierres = []; for (const x of l) if (x.cerrado) { const t = nombre(x.cerrado), u = cierres.at(-1); if (u && u.t === t && (x.d - u.b) / 864e5 < 1.5) u.b = x.d; else cierres.push({ t, a: x.d, b: x.d }); }
+  const cerrados = cierres.map(x => (x.a === x.b ? corto(x.a) : T('{a} a {b}', { a: corto(x.a), b: corto(x.b) })) + (x.t === T('Cerrado') ? '' : ` (${esc(x.t)})`)).join(', ');
+  const semana = +k.cierra > +k.abre ? T(k.sabado && k.domingo ? 'Citas de lunes a domingo.' : k.sabado ? 'Citas de lunes a sábado.' : k.domingo ? 'Citas de lunes a viernes y domingos.' : 'Citas de lunes a viernes.') : '';
   return `<section class="band book" id="cita"><div class="in two"><div><h2>${T('Reserva tu consulta gratuita')}</h2><p class="lead">${T('30 minutos con Cristina por Google Meet. Cuéntanos tu caso y sal con los siguientes pasos claros.')}</p>${foto(c.reserva.foto, c.reserva.fotoAlt, 'retrato', c.reserva)}</div>
 <div class="card">${ui.hecho ? `<div class="done"><h3>${T('Cita de prueba registrada')}</h3><p>${T('{f}, hora de Florida. Esta es una versión de muestra: la reserva no se ha enviado.', { f: `${corto(fecha(ui.hecho[0]))}, ${hora(+ui.hecho[1])}` })}</p></div><button class="btn line" data-a="otra">${T('Hacer otra reserva')}</button>` : !dia ? `<p>${T('No hay horas disponibles. Escríbenos por WhatsApp.')}</p>` : `<div><p class="mes">${m(l[0]) === m(l[27]) ? m(l[0]) : T('{a} y {b}', { a: m(l[0]), b: m(l[27]) })}</p><div class="sem" aria-hidden="true">${l.slice(0, 7).map(x => `<span>${fmt(x.d, { weekday: 'short' })}</span>`).join('')}</div><div class="pick days" role="group" aria-label="${T('Día')}">${l.map(x => `<button data-a="dia" data-v="${x.f}" aria-pressed="${x === dia}" aria-label="${largo(x.d)}${x.no ? `, ${esc(nombre(x.no))}` : ''}"${x.no ? ` disabled title="${esc(nombre(x.no))}"` : ''}>${x.d.getDate()}</button>`).join('')}</div></div>
-<p class="note">${T('Citas de lunes a viernes.')}${fiestas ? ' ' + T('Cerrado por festivo: {l}.', { l: fiestas }) : ''}</p>
+<p class="note semana">${semana}${cerrados ? ' ' + T('Días cerrados: {l}.', { l: cerrados }) : ''}</p>
 <div class="pick hours" role="group" aria-label="${T('Hora')}, ${corto(dia.d)}"><p>${largo(dia.d)}</p>${dia.h.map(h => `<button data-a="hora" data-n="${h}" aria-pressed="${h === ui.hora}">${hora(h)}</button>`).join('')}</div><p class="note">${T('Hora de Florida (ET). Versión de muestra: las reservas todavía no se envían.')}</p>
 <form class="fields" data-f="cita" data-dia="${dia.f}" data-c="${ui.hora == null ? '' : esc(claveCita(dia.d, ui.hora))}"><label>${T('Nombre')}<input id="c-nombre" name="nombre" required autocomplete="name"></label><label>${T('Teléfono')}<input id="c-tel" name="tel" type="tel" required autocomplete="tel"></label><label class="wide">${T('Correo')}<input id="c-correo" name="correo" type="email" required autocomplete="email"></label><button class="btn wide">${T('Reservar')}</button></form>`}</div></div></section>`;
 }
-const pie = c => { const k = c.contacto; return `<footer class="band foot" id="v-contacto"><div class="in"><div><p class="serif">${X('general', 'empresa')}</p><p>${esc(k.direccion)}</p></div><div>${[['tel1', k.florida], ['tel2', k.texas]].filter(x => digitos(x[1])).map(([n, t]) => `<b>${X('general', n)}</b>${tel(t)}`).join('<br><br>')}</div><div><b>${T('Horario')}</b>${T('Lunes a viernes')}<br>${+k.cierra > +k.abre ? T('{a} a {b}', { a: hora(+k.abre), b: hora(+k.cierra) }) : T('Cerrado')}<br>${+k.sabCierra > +k.sabAbre ? `${T('Sábados')}<br>${T('{a} a {b}', { a: hora(+k.sabAbre), b: hora(+k.sabCierra) })}` : T('Sábados cerrado')}</div><div><b>${T('Escríbenos')}</b>${[k.correo.trim() && `<a href="mailto:${esc(k.correo.trim())}">${esc(k.correo)}</a>`, ...[['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['facebook', 'Facebook'], ['youtube', 'YouTube']].map(([r, n]) => enlace(k[r]) && `<a href="${enlace(k[r])}">${n}</a>`)].filter(Boolean).join('<br>')}</div><p class="legal">© ${new Date().getFullYear()} ${X('general', 'legal')}. ${T('Versión de muestra en revisión.')}</p></div></footer>`; };
+const pie = c => { const k = c.contacto, h = c.dias, de = (a, b) => T('{a} a {b}', { a: hora(+a), b: hora(+b) }); return `<footer class="band foot" id="v-contacto"><div class="in"><div><p class="serif">${X('general', 'empresa')}</p><p>${esc(k.direccion)}</p></div><div>${[['tel1', k.florida], ['tel2', k.texas]].filter(x => digitos(x[1])).map(([n, t]) => `<b>${X('general', n)}</b>${tel(t)}`).join('<br><br>')}</div><div><b>${T('Horario')}</b>${T('Lunes a viernes')}<br>${+h.cierra > +h.abre ? de(h.abre, h.cierra) : T('Cerrado')}<br>${h.sabado && +h.sabCierra > +h.sabAbre ? `${T('Sábados')}<br>${de(h.sabAbre, h.sabCierra)}` : T('Sábados cerrado')}<br>${h.domingo && +h.domCierra > +h.domAbre ? `${T('Domingos')}<br>${de(h.domAbre, h.domCierra)}` : T('Domingos cerrado')}</div><div><b>${T('Escríbenos')}</b>${[k.correo.trim() && `<a href="mailto:${esc(k.correo.trim())}">${esc(k.correo)}</a>`, ...[['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['facebook', 'Facebook'], ['youtube', 'YouTube']].map(([r, n]) => enlace(k[r]) && `<a href="${enlace(k[r])}">${n}</a>`)].filter(Boolean).join('<br>')}</div><p class="legal">© ${new Date().getFullYear()} ${X('general', 'legal')}. ${T('Versión de muestra en revisión.')}</p></div></footer>`; };
 
 const cab = (t, l) => `<section class="band path cab"><div class="in"><h1>${t}</h1><p class="lead">${l}</p></div></section>`;
 const valores = t => `<div class="values">${partes(t).map(([a, b]) => `<div><h3>${esc(a)}</h3><p>${esc(b)}</p></div>`).join('')}</div>`;
