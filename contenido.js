@@ -46,6 +46,119 @@ const INICIAL = {
     { id: 'f5', fecha: '2027-05-01', nombre: 'Informe anual de Florida', quien: 'LLC y corporaciones de Florida', visible: true }
   ],
   blog: [
+    { id: 'b9', visible: true, categoria: 'Empresas y LLC', foto: 'img/blog-1099.jpg', autor: 'Cristina Pirela Ríos, MBA', fecha: '2026-12-28', actualizado: '2026-12-28', titulo: '¿Tienes 1099 que reportar? Tienes hasta el 1 de febrero de 2027', texto: 'Este año cambió el monto mínimo. Mira a quién debes emitirlo, en qué fecha y qué necesitas reunir.', cuerpo: `Si en 2026 tu negocio le pagó a un contratista, a un proveedor de servicios o al dueño de tu local, es posible que debas emitir un formulario 1099. Este año cambió el monto mínimo, y la fecha del 1099-NEC es el **lunes 1 de febrero de 2027**.
+
+## Qué cambió con la nueva ley
+Para los pagos hechos en 2026, la obligación de reportar comienza cuando le pagaste **$2,000 o más en el año** a una misma persona o negocio. Antes comenzaba en $600.
+
+| Pagos hechos hasta 2025 | Se reportan desde $600 |
+| Pagos hechos en 2026 | Se reportan desde $2,000 |
+
+Se suma todo lo pagado en el año. Tres pagos de $700 a la misma persona son $2,100, y esos sí se reportan. Desde 2027, el monto puede ajustarse por inflación.
+
+## Qué formulario te corresponde
+- **1099-NEC:** servicios de personas que no son tus empleados, como contratistas, diseñadores, choferes, técnicos de reparación o abogados por sus honorarios.
+- **1099-MISC:** renta de local u oficina, premios y otros pagos. Algunos tienen otro mínimo; las regalías, por ejemplo, se reportan desde $10.
+
+## Cuándo no tienes que emitirlo
+- Pagos personales, que no son de tu negocio.
+- Pagos hechos con tarjeta o a través de una red de pagos de terceros. Esos los reporta la entidad que procesa el pago en el 1099-K.
+- La mayoría de los pagos a corporaciones. Los servicios legales y médicos sí se reportan. Si le pagaste a una LLC, revisa en su W-9 cómo tributa.
+
+## Fechas que debes anotar
+| 1 de febrero de 2027 | **1099-NEC:** entregar la copia al contratista y presentarlo ante el IRS |
+| 1 de febrero de 2027 | **1099-MISC:** entregar la copia a quien recibió el pago, en la mayoría de los casos |
+| 1 de marzo de 2027 | **1099-MISC:** presentarlo ante el IRS en papel |
+| 31 de marzo de 2027 | **1099-MISC:** presentarlo ante el IRS por vía electrónica |
+
+Si en total debes presentar 10 o más declaraciones informativas, contando también los W-2, tienes que hacerlo por vía electrónica.
+
+## Cuánto cuesta presentarlos tarde
+El IRS cobra la multa por cada formulario:
+
+| Hasta 30 días tarde | $60 |
+| De 31 días tarde al 1 de agosto | $130 |
+| Después del 1 de agosto o sin presentar | $340 |
+| Si se ignora a propósito | Desde $690, sin tope anual |
+
+## Qué necesitas reunir
+- El **W-9** de cada contratista, con su nombre legal, dirección y número de identificación. Pídelo ahora; suele ser lo que más se demora.
+- El total que le pagaste a cada uno en 2026 y la forma de pago.
+- El nombre legal, la dirección y el EIN de tu negocio.
+
+Si un contratista no te da su número de identificación, podrías tener que retenerle el 24% de sus pagos y enviarlo al IRS.
+
+## ¿Y si tú recibiste los pagos?
+Aunque te hayan pagado menos de $2,000 y no recibas un 1099, **ese ingreso se declara igual**.
+
+## ¿No sabes a quién debes emitirle un 1099?
+Escríbeme y conversamos. Revisamos tus pagos de 2026 y preparamos tus formularios a tiempo.
+
+[whatsapp] Escríbeme y conversamos
+
+[nota] Información general basada en publicaciones del IRS consultadas en diciembre de 2026. No sustituye una asesoría sobre tu caso particular.` },
+    { id: 'b8', visible: true, categoria: 'Declaraciones', foto: 'img/blog-documentos-2026.jpg', autor: 'Cristina Pirela Ríos, MBA', fecha: '2026-12-28', actualizado: '2026-12-28', titulo: 'Qué documentos reunir para tus taxes de 2026', texto: 'Usa esta lista para saber qué guardar y qué cambió este año. Reunirlo desde ahora te evita errores, retrasos y deducciones perdidas.', cuerpo: `La declaración de 2026 se presenta en 2027, y la fecha límite es el **15 de abril de 2027**. Si reúnes tus documentos desde ahora, evitas errores, retrasos en el reembolso y deducciones perdidas. Usa esta lista para saber qué guardar y qué cambió este año.
+
+## 1. Tus datos y los de tu familia
+- Identificación con foto, tuya y de tu cónyuge.
+- Social Security o ITIN de cada persona que irá en la declaración.
+- Copia de tu declaración de 2025.
+- Número de ruta y de cuenta bancaria. El IRS está eliminando los cheques de reembolso en papel, así que lo normal será recibirlo por depósito directo.
+- Tu IP PIN, si el IRS te asignó uno.
+
+**Si usas ITIN:** revisa que siga vigente. Si no lo usaste en una declaración federal de 2023, 2024 ni 2025, vence el 31 de diciembre de 2026 y tendrás que renovarlo para declarar.
+
+**Si tienes hijos:** para reclamar el Child Tax Credit, cada hijo necesita su propio Social Security. Con ITIN no califica para ese crédito.
+
+## 2. Comprobantes de ingresos
+- **W-2** de cada empleo, incluso los de medio tiempo.
+- **1099-NEC** si trabajaste por tu cuenta.
+- **1099-K** de plataformas y aplicaciones de pago.
+- **1099-INT, 1099-DIV y 1099-B** de bancos e inversiones.
+- **1099-G** por desempleo, **1099-R** por retiros de jubilación y **SSA-1099** por Social Security.
+- **K-1** si eres socio de una LLC o accionista de una S-Corp.
+- Rentas cobradas y registros de criptomonedas.
+
+**Cambio importante:** para pagos hechos en 2026, quien te contrató debe emitir el 1099-NEC a partir de $2,000; antes era desde $600. Es posible que no recibas el formulario, pero **ese ingreso se declara igual**. Guarda tus depósitos y facturas.
+
+## 3. Si tienes negocio o trabajas por tu cuenta
+- Estado de ganancias y pérdidas del año, o el detalle de ingresos y gastos.
+- Estados de cuenta bancarios y de tarjetas del negocio.
+- Recibos de gastos, publicidad, seguros, herramientas y equipos.
+- Registro de millas con fecha, destino y motivo.
+- Los 1099 que emitiste a tus contratistas.
+- Comprobantes de los pagos estimados. El último de 2026 vence el **15 de enero de 2027**.
+
+## 4. Deducciones que debes respaldar en 2026
+- **Propinas:** hasta $25,000. Busca el código **TP** en la casilla 12 de tu W-2.
+- **Horas extra:** hasta $12,500, o $25,000 en declaración conjunta. Busca el código **TT** en la misma casilla.
+- **Intereses del préstamo de un auto nuevo:** hasta $10,000. Necesitas el VIN y el comprobante de intereses. El auto debe ser de uso personal, haberse comprado después de 2024 y tener ensamblaje final en EE. UU.
+- **Personas de 65 años o más:** $6,000 adicionales por cada persona que califique.
+- **Donaciones en efectivo:** hasta $1,000, o $2,000 en declaración conjunta, aunque uses la deducción estándar. Guarda el recibo de la organización.
+
+Las cuatro primeras se reducen según tus ingresos. Para propinas, horas extra y la deducción de 65 años o más, necesitas un número de Social Security válido y, si estás casado, declarar en conjunto.
+
+## 5. Otros comprobantes que suelen faltar
+- **1095-A**, si tuviste seguro del Marketplace. No presentes tu declaración sin este formulario. Desde 2026 ya no hay límite en lo que podrías devolver si recibiste ayuda de más.
+- **1098** de intereses hipotecarios y recibos de impuestos de la propiedad.
+- Pagos de cuidado de niños, con nombre, dirección y número de identificación del proveedor.
+- **1098-T** de estudios y **1098-E** de préstamos estudiantiles.
+- Cartas que hayas recibido del IRS o de tu estado.
+
+## Fechas que debes anotar
+| 15 de enero de 2027 | Último pago estimado de 2026 |
+| 1 de febrero de 2027 | Fecha límite para que te entreguen el W-2 y la mayoría de los 1099-NEC |
+| 15 de abril de 2027 | Declarar, pagar o pedir la extensión |
+| 15 de octubre de 2027 | Declarar, si pediste la extensión |
+
+La extensión te da más tiempo para **presentar**, no para **pagar**.
+
+## ¿Te falta algún documento o no sabes si calificas?
+Escríbeme y conversamos. Revisamos tu caso y te digo exactamente qué necesitas.
+
+[whatsapp] Escríbeme y conversamos
+
+[nota] Información general basada en publicaciones del IRS consultadas en diciembre de 2026. No sustituye una asesoría sobre tu caso particular.` },
     { id: 'b7', visible: true, categoria: 'Empresas y LLC', foto: 'img/mitos.jpg', fecha: '2024-01-25', actualizado: '2026-12-27', titulo: 'Mitos y verdades sobre una LLC: todo lo que debes saber', texto: 'Una LLC puede proteger tu casa y tus ahorros, pero solo si la administras bien. Estos son los siete mitos que más escuchamos.', cuerpo: `La LLC es la forma de empresa que eligen muchos emprendedores en Estados Unidos. Es flexible y separa tu patrimonio del negocio. También circulan ideas equivocadas que salen caras.
 
 ## Mito 1: necesito ser ciudadano o residente
@@ -267,7 +380,7 @@ Lo que cuenta es dónde se creó la empresa. Una LLC de Florida es una empresa e
   colores: { principal: '#17424f', acento: '#97594a' }
 };
 
-const FOTOS = ['cristina-azul', 'cristina-rosa', 'cristina-negro', 'cristina-marron', 'cristina-retrato', 'firma', 'reunion', 'casa', 'portatil', 'emprendedora', 'carta-irs', 'documentos', 'mitos'].map(x => `img/${x}.jpg`);
+const FOTOS = ['cristina-azul', 'cristina-rosa', 'cristina-negro', 'cristina-marron', 'cristina-retrato', 'firma', 'reunion', 'casa', 'portatil', 'emprendedora', 'carta-irs', 'documentos', 'mitos', 'blog-1099', 'blog-documentos-2026'].map(x => `img/${x}.jpg`);
 
 const SOLICITUDES = [
   { id: 'l1', nombre: 'Andrés M.', correo: 'andres@example.com', tel: '+1 (305) 555-0142', via: 'Formulario', texto: 'Quiero abrir una LLC en Florida y vivo en Colombia. ¿Qué documentos necesito?', estado: 'Nueva', hace: 'Hoy, 9:12' },

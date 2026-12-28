@@ -59,6 +59,125 @@ const CONTENIDO_EN = {
     f5: { nombre: 'Florida annual report', quien: 'Florida LLCs and corporations' }
   },
   blog: {
+    b9: {
+      categoria: 'Companies and LLCs', titulo: 'Do you have 1099s to report? You have until February 1, 2027', texto: 'The minimum amount changed this year. See who needs one from you, by what date, and what you need to gather.',
+      cuerpo: `If your business paid a contractor, a service provider or your landlord in 2026, you may need to issue a Form 1099. The minimum amount changed this year, and the 1099-NEC is due on **Monday, February 1, 2027**.
+
+## What changed under the new law
+For payments made in 2026, you have to report once you paid **$2,000 or more in the year** to the same person or business. It used to start at $600.
+
+| Payments made through 2025 | Reported from $600 |
+| Payments made in 2026 | Reported from $2,000 |
+
+Everything paid during the year is added up. Three payments of $700 to the same person make $2,100, and those are reported. From 2027 on, the amount may be adjusted for inflation.
+
+## Which form applies to you
+- **1099-NEC:** services from people who aren’t your employees, such as contractors, designers, drivers, repair technicians or attorneys for their fees.
+- **1099-MISC:** rent for a shop or office, prizes and other payments. Some have a different minimum; royalties, for example, are reported from $10.
+
+## When you don’t need to issue one
+- Personal payments that aren’t for your business.
+- Payments made by card or through a third-party payment network. The company that processes the payment reports those on Form 1099-K.
+- Most payments to corporations. Legal and medical services are reported. If you paid an LLC, check its W-9 to see how it is taxed.
+
+## Dates to write down
+| February 1, 2027 | **1099-NEC:** give the contractor their copy and file it with the IRS |
+| February 1, 2027 | **1099-MISC:** give a copy to the person who was paid, in most cases |
+| March 1, 2027 | **1099-MISC:** file it with the IRS on paper |
+| March 31, 2027 | **1099-MISC:** file it with the IRS electronically |
+
+If you have to file 10 or more information returns in total, counting W-2s too, you must file electronically.
+
+## What it costs to file late
+The IRS charges the penalty for each form:
+
+| Up to 30 days late | $60 |
+| From 31 days late to August 1 | $130 |
+| After August 1 or never filed | $340 |
+| Intentional disregard | From $690, with no annual cap |
+
+## What you need to gather
+- The **W-9** from each contractor, with their legal name, address and identification number. Ask for it now; it’s usually what takes longest.
+- The total you paid each one in 2026 and how you paid.
+- Your business’s legal name, address and EIN.
+
+If a contractor doesn’t give you their identification number, you may have to withhold 24% of their payments and send it to the IRS.
+
+## What if you received the payments?
+Even if you were paid less than $2,000 and don’t get a 1099, **you still report that income**.
+
+## Not sure who needs a 1099 from you?
+Write to me and we’ll talk. We’ll go over your 2026 payments and prepare your forms on time.
+
+[whatsapp] Write to me and let’s talk
+
+[nota] General information based on IRS publications consulted in December 2026. It does not replace advice about your particular case.`
+    },
+    b8: {
+      categoria: 'Tax returns', titulo: 'What documents to gather for your 2026 taxes', texto: 'Use this list to know what to keep and what changed this year. Getting organized now helps you avoid mistakes, delays and missed deductions.',
+      cuerpo: `The 2026 return is filed in 2027, and the deadline is **April 15, 2027**. If you gather your documents now, you avoid mistakes, refund delays and missed deductions. Use this list to know what to keep and what changed this year.
+
+## 1. Your details and your family’s
+- Photo ID for you and your spouse.
+- Social Security number or ITIN for each person on the return.
+- A copy of your 2025 return.
+- Bank routing and account numbers. The IRS is phasing out paper refund checks, so direct deposit will be the usual way to receive it.
+- Your IP PIN, if the IRS assigned you one.
+
+**If you use an ITIN:** check that it’s still valid. If you didn’t use it on a federal return for 2023, 2024 or 2025, it expires on December 31, 2026 and you’ll have to renew it to file.
+
+**If you have children:** to claim the Child Tax Credit, each child needs their own Social Security number. A child with an ITIN doesn’t qualify for that credit.
+
+## 2. Proof of income
+- **W-2** from each job, including part-time ones.
+- **1099-NEC** if you worked for yourself.
+- **1099-K** from payment apps and platforms.
+- **1099-INT, 1099-DIV and 1099-B** from banks and investments.
+- **1099-G** for unemployment, **1099-R** for retirement withdrawals and **SSA-1099** for Social Security.
+- **K-1** if you’re a member of an LLC or a shareholder in an S-Corp.
+- Rent you collected and cryptocurrency records.
+
+**Important change:** for payments made in 2026, whoever hired you must issue a 1099-NEC from $2,000; it used to be from $600. You may not receive the form, but **you still report that income**. Keep your deposit records and invoices.
+
+## 3. If you own a business or work for yourself
+- Profit and loss statement for the year, or a breakdown of income and expenses.
+- Bank and card statements for the business.
+- Receipts for expenses, advertising, insurance, tools and equipment.
+- Mileage log with date, destination and purpose.
+- The 1099s you issued to your contractors.
+- Proof of estimated payments. The last one for 2026 is due on **January 15, 2027**.
+
+## 4. Deductions you need to back up in 2026
+- **Tips:** up to $25,000. Look for code **TP** in box 12 of your W-2.
+- **Overtime:** up to $12,500, or $25,000 on a joint return. Look for code **TT** in the same box.
+- **Interest on a new car loan:** up to $10,000. You need the VIN and proof of the interest. The car must be for personal use, bought after 2024 and have its final assembly in the U.S.
+- **People aged 65 or older:** an additional $6,000 for each person who qualifies.
+- **Cash donations:** up to $1,000, or $2,000 on a joint return, even if you take the standard deduction. Keep the receipt from the organization.
+
+The first four are reduced depending on your income. For tips, overtime and the deduction for people 65 or older, you need a valid Social Security number and, if you’re married, you must file jointly.
+
+## 5. Other documents people often miss
+- **1095-A**, if you had Marketplace insurance. Don’t file your return without this form. From 2026 there is no longer a cap on what you may have to pay back if you received too much help.
+- **1098** for mortgage interest, and property tax receipts.
+- Child care payments, with the provider’s name, address and identification number.
+- **1098-T** for tuition and **1098-E** for student loans.
+- Letters you’ve received from the IRS or your state.
+
+## Dates to write down
+| January 15, 2027 | Last estimated payment for 2026 |
+| February 1, 2027 | Deadline for you to be given your W-2 and most 1099-NECs |
+| April 15, 2027 | File, pay or request the extension |
+| October 15, 2027 | File, if you requested the extension |
+
+The extension gives you more time to **file**, not to **pay**.
+
+## Missing a document, or not sure if you qualify?
+Write to me and we’ll talk. We’ll review your case and I’ll tell you exactly what you need.
+
+[whatsapp] Write to me and let’s talk
+
+[nota] General information based on IRS publications consulted in December 2026. It does not replace advice about your particular case.`
+    },
     b7: {
       categoria: 'Companies and LLCs', titulo: 'LLC myths and facts: everything you should know', texto: 'An LLC can protect your home and your savings, but only if you run it well. These are the seven myths we hear most.',
       cuerpo: `The LLC is the type of company many entrepreneurs choose in the United States. It’s flexible and it separates your assets from the business. There are also mistaken ideas about it that turn out to be expensive.
@@ -350,6 +469,7 @@ const UI_EN = {
   'Protección de activos: la misma empresa, dos resultados.': 'Asset protection: the same company, two outcomes.',
   'Artículo no disponible': 'Article not available',
   'Volver al blog': 'Back to the blog',
+  'Por {n}': 'By {n}',
   'Actualizado el {f}': 'Updated {f}',
   'En este artículo': 'In this article',
   'Esta guía es informativa. Tu caso puede tener detalles que cambien la respuesta.': 'This guide is for information only. Your case may have details that change the answer.',
