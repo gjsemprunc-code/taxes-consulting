@@ -75,7 +75,7 @@ const esFoto = t => t === 'foto' || t === 'logo';
 // Parte de la foto que se ve cuando hay que recortarla: [horizontal, vertical] en %. Las fotos con caras altas suben el encuadre.
 const POS = { 'img/firma.jpg': [50, 5], 'img/reunion.jpg': [50, 0], 'img/cristina-azul.jpg': [50, 0], 'img/cristina-retrato.jpg': [50, 20], 'img/carta-irs.jpg': [38, 50], 'img/cristina-marron.jpg': [50, 25] };
 const posDe = u => POS[u] || (String(u).startsWith('img/') ? [50, 50] : [50, 30]);
-const RECORTE = { 'portada.foto': '591/700', 'inicio.sitFoto': '4/5', 'inicio.pregFoto': '2/1', 'nosotros.misionFoto': '3/2', 'reserva.foto': '1', 'servicios.foto': '2/1', 'blog.foto': '3/2' }; // las demás fotos se ven enteras
+const RECORTE = { 'portada.foto': '591/700', 'inicio.sitFoto': '4/5', 'inicio.pregFoto': '2/1', 'nosotros.misionFoto': '3/2', 'reserva.foto': '1', 'servicios.foto': '2/1', 'blog.foto': '40/21' }; // las demás fotos se ven enteras
 const encuadrar = (o, k) => { const p = posDe(o[k]); o[k + 'X'] ??= String(p[0]); o[k + 'Y'] ??= String(p[1]); };
 const TX = {}; // texto inicial en español → [sección, clave], para que T() encuentre lo que se cambió en el panel
 for (const s in TEXTOS) { INICIAL[s] = {}; for (const [k, , t, v] of camposDe(s)) { INICIAL[s][k] = v; if (!esFoto(t) && !(v in TX)) TX[v] = [s, k, t]; } }

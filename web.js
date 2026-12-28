@@ -82,24 +82,30 @@ const diagrama = () => {
 <div><h3>${T('LLC mal administrada')}</h3>${svg(T('El muro de la LLC está roto: las deudas del negocio alcanzan tu patrimonio personal.'), `<path d="M200 24h36v44l-10 8-9-9-17 11z M200 180h36v-38l-13 5-8-10-15 8z" fill="#8fa6ad"/>${flecha(250, '#a02c1c')}`)}
 <ul class="tick no"><li>${T('Pagas gastos personales con la empresa')}</li><li>${T('No hay contrato ni registros')}</li><li>${T('Trámites del estado vencidos')}</li></ul></div><figcaption>${T('Protección de activos: la misma empresa, dos resultados.')}</figcaption></figure>`;
 };
-// Convierte el texto del panel en artículo: "## " subtítulo, "- " lista, "> " nota destacada, [diagrama-llc].
-function rico(t) {
-  const h = []; let html = '', ul = false; const cierra = () => { if (ul) html += '</ul>'; ul = false; };
+// Convierte el texto del panel en artículo: "## " subtítulo, "- " lista, "> " nota destacada, "| a | b |" fila de tabla, **negrita**,
+// "[whatsapp] texto" botón, "[nota] texto" aviso final, [diagrama-llc].
+const negrita = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+const celdas = x => x.replace(/^\||\|$/g, '').split('|').map(y => y.trim());
+function rico(t, c) {
+  const h = []; let html = '', ul = false, tabla = false; const cierra = () => { if (ul) html += '</ul>'; if (tabla) html += '</tbody></table>'; ul = tabla = false; };
   for (const x of lineas(t)) {
-    if (x.startsWith('- ')) { if (!ul) html += '<ul class="pts">'; ul = true; html += `<li>${esc(x.slice(2))}</li>`; continue; } cierra();
+    if (x.startsWith('- ')) { if (!ul) { cierra(); html += '<ul class="pts">'; } ul = true; html += `<li>${negrita(x.slice(2))}</li>`; continue; }
+    if (/^\|.+\|$/.test(x)) { if (!tabla) { cierra(); html += '<table class="tabla"><tbody>'; } tabla = true; html += `<tr>${celdas(x).map((y, n) => n ? `<td>${negrita(y)}</td>` : `<th scope="row">${negrita(y)}</th>`).join('')}</tr>`; continue; } cierra();
+    if (x.startsWith('[whatsapp] ')) { html += `<a class="btn" href="${wa(c) || '#cita'}">${esc(x.slice(11))}</a>`; continue; }
+    if (x.startsWith('[nota] ')) { html += `<p class="note fin">${negrita(x.slice(7))}</p>`; continue; }
     if (x.startsWith('## ')) { h.push(x.slice(3)); html += `<h2 id="p-${h.length}" tabindex="-1">${esc(x.slice(3))}</h2>`; }
-    else if (x.startsWith('> ')) html += `<p class="ojo">${esc(x.slice(2))}</p>`;
-    else html += x === '[diagrama-llc]' ? diagrama() : `<p>${esc(x)}</p>`;
+    else if (x.startsWith('> ')) html += `<p class="ojo">${negrita(x.slice(2))}</p>`;
+    else html += x === '[diagrama-llc]' ? diagrama() : `<p>${negrita(x)}</p>`;
   }
   cierra(); return { h, html };
 }
 const buscar = (l, id) => (ui.todo ? l : visibles(l)).find(x => x.id === id);
 function articulo(c, id) {
   const p = buscar(c.blog, id); if (!p) return cab(T('Artículo no disponible'), `<a href="#blog">${T('Volver al blog')}</a>`);
-  const r = rico(p.cuerpo), otros = visibles(c.blog).filter(x => x.id !== id).sort((a, b) => (b.categoria === p.categoria) - (a.categoria === p.categoria)).slice(0, 3);
-  const act = p.actualizado > p.fecha ? `<span>${T('Actualizado el {f}', { f: fmt(fecha(p.actualizado), { day: 'numeric', month: 'long', year: 'numeric' }) })}</span>` : '';
-  return `<article><header class="band arthead"><div class="in"><div><a class="volver" href="#blog">${T('Volver al blog')}</a><h1>${esc(p.titulo)}</h1><p class="lead">${esc(p.texto)}</p>${datos(p).replace('</p>', act + '</p>')}</div>${tapa(p)}</div></header>
-<div class="band cuerpo"><div class="in">${r.h.length > 1 ? `<nav class="indice" aria-label="${T('En este artículo')}"><b>${T('En este artículo')}</b><ol>${r.h.map((x, n) => `<li><button data-a="ir" data-n="${n + 1}">${esc(x)}</button></li>`).join('')}</ol></nav>` : '<div></div>'}<div class="prosa">${r.html}<p class="note fin">${T('Esta guía es informativa. Tu caso puede tener detalles que cambien la respuesta.')}</p><a class="btn" href="#cita">${T('Consultar mi caso gratis')}</a></div></div></div></article>` +
+  const r = rico(p.cuerpo, c), tiene = m => lineas(p.cuerpo).some(x => x.startsWith(m)), otros = visibles(c.blog).filter(x => x.id !== id).sort((a, b) => (b.categoria === p.categoria) - (a.categoria === p.categoria)).slice(0, 3);
+  const autor = p.autor ? `<span>${T('Por {n}', { n: esc(p.autor) })}</span>` : '', act = p.actualizado > p.fecha ? `<span>${T('Actualizado el {f}', { f: fmt(fecha(p.actualizado), { day: 'numeric', month: 'long', year: 'numeric' }) })}</span>` : '';
+  return `<article><header class="band arthead"><div class="in"><div><a class="volver" href="#blog">${T('Volver al blog')}</a><h1>${esc(p.titulo)}</h1><p class="lead">${esc(p.texto)}</p>${datos(p).replace('</p>', () => act + autor + '</p>')}</div>${tapa(p)}</div></header>
+<div class="band cuerpo"><div class="in">${r.h.length > 1 ? `<nav class="indice" aria-label="${T('En este artículo')}"><b>${T('En este artículo')}</b><ol>${r.h.map((x, n) => `<li><button data-a="ir" data-n="${n + 1}">${esc(x)}</button></li>`).join('')}</ol></nav>` : '<div></div>'}<div class="prosa">${r.html}${tiene('[nota] ') ? '' : `<p class="note fin">${T('Esta guía es informativa. Tu caso puede tener detalles que cambien la respuesta.')}</p>`}${tiene('[whatsapp] ') ? '' : `<a class="btn" href="#cita">${T('Consultar mi caso gratis')}</a>`}</div></div></div></article>` +
     (otros.length ? `<section class="band" style="padding-top:0"><div class="in"><h2>${T('Sigue leyendo')}</h2>${tarjetas(otros)}</div></section>` : '') + recibe(c) + agenda(c);
 }
 
