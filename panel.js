@@ -56,9 +56,10 @@ function editor(s) {
   const d = SEC[s], v = S.borrador[s]; const en = pan.en && EN[s]; if (!d.uno) return `${pestanas(s)}${d.nota ? `<p class="lead2" style="margin-top:0">${d.nota}</p>` : ''}<div class="form">${en ? camposEn(s, v, s) : campos(s, v, d.campos)}</div>`;
   let i = v.findIndex(x => x.id === pan.sel[s]); if (i < 0) i = 0; const x = v[i]; pan.sel[s] = x?.id;
   const sube = s === 'blog' && !en ? `<div class="sube1 fot" data-blog><h2>Subir un blog</h2><p>Elige el archivo HTML de tu blog o arrástralo hasta aquí. Toma solo los colores y las letras de esta web.</p><div class="bot"><label class="b go" for="e-blog">Elegir archivo<input id="e-blog" type="file" accept=".html,.htm,text/html"></label></div></div>` : '';
+  const cambia = s === 'blog' && !en && x ? `<div class="fot"><div class="bot"><label class="b" for="e-reemplazo">Reemplazar con otro archivo<input id="e-reemplazo" type="file" accept=".html,.htm,text/html" data-id="${esc(x.id)}"></label></div><small>El nuevo ocupa el lugar de este, aunque tenga otro título. Para quitarlo de la web sin borrarlo, desmarca «Listo para publicar», al final.</small></div>` : '';
   const rev = s === 'blog' && x && pan.subido?.id === x.id ? `<div class="rev" role="status"><b>Blog cargado. Antes de publicar:</b><ul>${pan.subido.l.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : '';
   return `${pestanas(s)}${sube}${d.nota ? `<p class="lead2" style="margin-top:0">${d.nota}</p>` : ''}<ul class="rows">${v.map((y, n) => `<li class="${n === i ? 'on' : ''}">${url(y.foto) ? `<img src="${url(y.foto)}" alt="">` : ''}<button class="n" data-a="elegir" data-n="${n}"><span data-t="${s}.${n}">${esc(en && y.en?.[d.nombre] || y[d.nombre]) || 'Sin nombre'}</span>${y.visible ? '' : `<small>${s === 'blog' ? 'Borrador' : 'Oculto'}</small>`}${s === 'fechas' && !(fecha(y.fecha) >= hoy()) ? '<small>Ya pasó: no sale en la web</small>' : ''}${faltan(s, y) ? '<small>Falta traducir al inglés</small>' : ''}</button>${d.solas ? '' : `<button class="mv" data-a="subir" data-n="${n}" aria-label="Subir"${n ? '' : ' disabled'}>↑</button><button class="mv" data-a="bajar" data-n="${n}" aria-label="Bajar"${n < v.length - 1 ? '' : ' disabled'}>↓</button>`}</li>`).join('')}<li style="border:0;background:none"><button class="b" data-a="nuevo">Añadir ${d.uno}</button></li></ul>
-${x ? `<div class="form edit">${rev}${en ? camposEn(`${s}.${i}`, x, s) : campos(`${s}.${i}`, x, d.campos)}<label class="chk"><input type="checkbox" id="e-vis" data-p="${s}.${i}.visible"${x.visible ? ' checked' : ''}>${s === 'blog' ? 'Listo para publicar' : 'Mostrar en la web'}</label><div><button class="b bad" data-a="borrar" data-n="${i}">Eliminar</button></div></div>` : ''}`;
+${x ? `<div class="form edit">${rev}${cambia}${en ? camposEn(`${s}.${i}`, x, s) : campos(`${s}.${i}`, x, d.campos)}<label class="chk"><input type="checkbox" id="e-vis" data-p="${s}.${i}.visible"${x.visible ? ' checked' : ''}>${s === 'blog' ? 'Listo para publicar' : 'Mostrar en la web'}</label><div><button class="b bad" data-a="borrar" data-n="${i}">Eliminar</button></div></div>` : ''}`;
 }
 const buzon = () => `<p class="lead2">Llegan aquí los mensajes y las citas de la web. Las tres primeras personas son ejemplos. Si se cancela una cita, elimínala para liberar esa hora.</p><ul class="inbox">${S.solicitudes.map(l => `<li><div class="h"><b>${esc(l.nombre)}</b>${l.cita ? `<span class="tag">Cita: ${esc(l.cita)}</span>` : ''}${l.idioma === 'en' ? '<span class="tag">Escribió en inglés</span>' : ''}<span>${esc(l.hace)}</span></div><p>${esc(l.texto)}</p><p>${tel(l.tel)} &nbsp; <a href="mailto:${esc(l.correo)}">${esc(l.correo)}</a></p><div class="f"><select id="l-${esc(l.id)}" data-lead="${esc(l.id)}" aria-label="Estado de ${esc(l.nombre)}">${['Nueva', 'Contactada', 'Cerrada'].map(e => `<option${e === l.estado ? ' selected' : ''}>${e}</option>`).join('')}</select><a class="b" href="https://wa.me/${marcar(l.tel)}">WhatsApp</a><button class="b bad" data-a="borrarsol" data-v="${esc(l.id)}">Eliminar</button></div></li>`).join('')}</ul>`;
 const suscritos = () => `<p class="lead2">Personas que se apuntaron en la web. En la versión final se conectan con el servicio que envía los correos.</p>${S.suscritos.length ? `<ul class="rows">${S.suscritos.map((x, i) => `<li><span class="n">${esc(x.correo)}<small>${esc(x.t)}${x.idioma === 'en' ? ', en inglés' : ''}</small></span><button class="mv" style="width:auto;padding:0 16px;font-size:15px" data-a="baja" data-n="${i}">Dar de baja</button></li>`).join('')}</ul><button class="b" data-a="csv">Descargar para Excel (CSV)</button>` : '<p>Todavía no hay suscripciones. Prueba el formulario del blog y aparecerá aquí.</p>'}`;
@@ -194,7 +195,7 @@ function revisar(t) {
 document.addEventListener('change', e => {
   const t = e.target; if (t.dataset.p) { revisar(t); antes = JSON.stringify(S.borrador); if (t.type === 'checkbox') { guardar(); panel(); } }
   if (t.dataset.lead) { S.solicitudes.find(x => x.id === t.dataset.lead).estado = t.value; guardar(); panel(); }
-  if (t.id === 'e-blog' && t.files[0]) { const a = t.files[0]; t.value = ''; subirBlog(a); }
+  if ((t.id === 'e-blog' || t.id === 'e-reemplazo') && t.files[0]) { const a = t.files[0]; t.value = ''; subirBlog(a, t.dataset.id); }
   if (t.dataset.foto && t.files[0]) subirFoto(t.files[0], t.dataset.foto, 'logo' in t.dataset);
 });
 // Reduce la foto en el navegador antes de guardarla. WebP ocupa menos; si el navegador no sabe crearlo, usa JPG.
@@ -212,21 +213,23 @@ function subirFoto(archivo, p, logo) {
     panel(); aviso(`${logo ? 'Logo cambiado' : 'Foto cambiada'}. Pulsa Publicar para que salga en la web.`);
   }, () => aviso(/hei[cf]/i.test(archivo.type + archivo.name) ? 'Las fotos HEIC del iPhone no se pueden leer aquí. Guárdala como JPG y súbela de nuevo.' : 'No se pudo leer esa imagen. Prueba con JPG o PNG.')).finally(() => URL.revokeObjectURL(u));
 }
-// Carga el blog como primer artículo del borrador. La web no cambia hasta pulsar Publicar.
-async function subirBlog(archivo) {
+// Carga el blog como primer artículo del borrador o, con id, en el lugar de ese artículo. La web no cambia hasta pulsar Publicar.
+async function subirBlog(archivo, id) {
   if (!/\.html?$/i.test(archivo.name)) return aviso('Ese archivo no es una página web. Elige el que termina en .html.');
   if (archivo.size > 2e7) return aviso('El archivo pesa más de 20 MB. Reduce sus imágenes y vuelve a intentarlo.');
   let b; try { b = leerBlog(await textoDe(archivo), archivo.name); } catch { return aviso('No se pudo leer ese archivo.'); }
   if (!b.cuerpo) return aviso('Ese archivo no tiene texto que se pueda publicar.');
-  const v = S.borrador.blog, viejo = v.find(x => limpio(x.titulo).toLowerCase() === limpio(b.titulo).toLowerCase()), hoy0 = new Date().toLocaleDateString('sv');
-  if (viejo && !confirm(`Ya hay un artículo que se llama «${b.titulo}».\n\n¿Reemplazarlo por este archivo?`)) return aviso('No se subió nada: ya hay un artículo con ese título.');
+  const v = S.borrador.blog, igual = v.find(x => x.id !== id && limpio(x.titulo).toLowerCase() === limpio(b.titulo).toLowerCase()), viejo = id ? v.find(x => x.id === id) : igual, hoy0 = new Date().toLocaleDateString('sv');
+  if (id && !viejo) return aviso('Ese artículo ya no existe. Súbelo como blog nuevo.');
+  if (!id && viejo && !confirm(`Ya hay un artículo que se llama «${b.titulo}».\n\n¿Reemplazarlo por este archivo?`)) return aviso('No se subió nada: ya hay un artículo con ese título.');
   let foto = b.portada; if (foto) try { const d = await encoger(foto), n = Date.now().toString(36); S.fotos[n] = d; foto = 'foto:' + n; } catch { if (foto.startsWith('data:')) { foto = ''; b.avisos.unshift('No se pudo leer la portada. Súbela en «Foto».'); } }
-  recordar(); const x = viejo || { id: 'n' + Date.now().toString(36), visible: true, categoria: '', fecha: hoy0 };
-  Object.assign(x, { titulo: b.titulo, autor: b.autor || x.autor || '', texto: b.texto, cuerpo: b.cuerpo, actualizado: hoy0, en: {} }); if (foto || !viejo) { x.foto = foto; delete x.fotoX; delete x.fotoY; encuadrar(x, 'foto'); }
+  recordar(); const x = viejo || { id: 'n' + Date.now().toString(36), visible: true, categoria: '' };
+  Object.assign(x, { titulo: b.titulo, autor: b.autor || x.autor || '', texto: b.texto, cuerpo: b.cuerpo, fecha: hoy0, actualizado: hoy0, en: {} }); if (foto || !viejo) { x.foto = foto; delete x.fotoX; delete x.fotoY; encuadrar(x, 'foto'); }
   if (!viejo) v.unshift(x);
+  if (viejo && !foto && url(x.foto)) b.avisos = ['El archivo no trae una portada que se pueda usar, así que se queda la anterior. Cámbiala en «Foto» si hace falta.'];
   const mio = marcar(S.borrador.contacto.whatsapp) || marcar(S.borrador.contacto.florida), otro = b.numeros.find(n => n !== mio);
   pan.sec = 'blog'; pan.en = false; pan.sel.blog = x.id;
-  pan.subido = { id: x.id, l: [...(x.categoria ? [] : ['Elige el tema.']), 'Revisa el resumen: es el texto que sale en la tarjeta.', ...b.avisos, ...(otro ? [`El botón de WhatsApp usará el número de la web, no el del archivo (+${otro}).`] : []), 'La versión en inglés está vacía. Hasta que la escribas, allí se verá en español.', 'Cuando esté listo, pulsa Publicar.'] };
+  pan.subido = { id: x.id, l: [...(viejo ? ['Reemplaza al artículo anterior y lleva la fecha de hoy. «Deshacer» lo recupera.'] : []), ...(x.visible ? [] : ['Está oculto. Para que salga en la web, marca «Listo para publicar».']), ...(id && igual ? ['Hay otro artículo con este mismo título.'] : []), x.categoria ? 'Comprueba que el tema sigue siendo el correcto.' : 'Elige el tema.', 'Revisa el resumen: es el texto que sale en la tarjeta.', ...b.avisos, ...(otro ? [`El botón de WhatsApp usará el número de la web, no el del archivo (+${otro}).`] : []), 'La versión en inglés está vacía. Hasta que la escribas, allí se verá en español.', 'Cuando esté listo, pulsa Publicar.'] };
   if (!guardar()) { ACC.deshacer(); pan.subido = null; return; }
   panel(); previa(true); $('.edit')?.scrollIntoView({ block: 'start' }); aviso('Blog cargado. La web no cambia hasta que pulses Publicar.');
 }
