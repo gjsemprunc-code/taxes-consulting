@@ -55,9 +55,9 @@ const TEXTOS = {
   },
   reserva: {
     t: 'Reserva de citas', grupos: [
-      { g: 'Reserva de citas', ir: ['contacto', 'Cambiar horas y días sin citas'], pag: 'inicio', ver: 'agenda', campos: [
+      { g: 'Reserva de citas', ir: ['dias', 'Cambiar horas y días de atención'], pag: 'inicio', ver: 'agenda', campos: [
         ['titulo', 'Título', '', 'Reserva tu consulta gratuita'], ['texto', 'Texto', 'area', '30 minutos con Cristina por Google Meet. Cuéntanos tu caso y sal con los siguientes pasos claros.'], ['foto', 'Foto', 'foto', 'img/cristina-retrato.jpg'], ['fotoAlt', 'Descripción de la foto', '', 'Cristina Pirela'],
-        ['nota', 'Nota de los días', '', 'Citas de lunes a viernes.', 'Es solo el texto. Los días se cierran en Contacto y horario'], ['vacio', 'Mensaje si no quedan horas', '', 'No hay horas disponibles. Escríbenos por WhatsApp.'], ['boton', 'Texto del botón', 'fijo', 'Reservar'], ['otra', 'Botón después de reservar', 'fijo', 'Hacer otra reserva']] },
+        ['vacio', 'Mensaje si no quedan horas', '', 'No hay horas disponibles. Escríbenos por WhatsApp.'], ['boton', 'Texto del botón', 'fijo', 'Reservar'], ['otra', 'Botón después de reservar', 'fijo', 'Hacer otra reserva']] },
       { g: 'Campos de los formularios', pag: 'contacto', campos: [['nombre', 'Nombre', 'fijo', 'Nombre'], ['tel', 'Teléfono', 'fijo', 'Teléfono'], ['correo', 'Correo', 'fijo', 'Correo'], ['mensaje', 'Mensaje', 'fijo', 'Mensaje']] }]
   },
   general: {
@@ -65,9 +65,9 @@ const TEXTOS = {
       { g: 'Logo y nombre', pag: 'inicio', campos: [['logo', 'Logo', 'logo', 'img/logo.png'], ['pestana', 'Nombre en la pestaña del navegador', 'fijo', 'CPirela Taxes']] },
       { g: 'Menú', pag: 'inicio', campos: [['mInicio', 'Inicio', 'fijo', 'Inicio'], ['mServicios', 'Servicios', 'fijo', 'Servicios'], ['mNosotros', 'Nosotros', 'fijo', 'Nosotros'], ['mBlog', 'Blog', 'fijo', 'Blog'], ['mContacto', 'Contacto', 'fijo', 'Contacto'], ['mMenu', 'Botón del menú en el móvil', 'fijo', 'Menú'], ['mBoton', 'Botón de la derecha', 'fijo', 'Consulta gratis']] },
       { g: 'WhatsApp', pag: 'inicio', campos: [['waBoton', 'Botón de la portada y los servicios', 'fijo', 'Escribir por WhatsApp'], ['waFlota', 'Botón que acompaña al bajar', 'fijo', 'WhatsApp', 'No sale en la vista previa. Lo verás en la web']] },
-      { g: 'Pie de página', ir: ['contacto', 'Cambiar teléfonos, dirección, horario y redes'], pag: 'inicio', ver: 'contacto', campos: [
+      { g: 'Pie de página', ir: ['contacto', 'Cambiar teléfonos, dirección y redes'], pag: 'inicio', ver: 'contacto', campos: [
         ['empresa', 'Nombre de la empresa', '', 'CPirela Taxes & Consulting'], ['legal', 'Nombre legal', '', 'CPirela Taxes & Consulting, LLC'], ['tel1', 'Nombre del primer teléfono', '', 'Florida'], ['tel2', 'Nombre del segundo teléfono', '', 'Texas'],
-        ['horario', 'Título del horario', '', 'Horario'], ['semana', 'Días de la semana', '', 'Lunes a viernes'], ['sabados', 'Sábados', '', 'Sábados'], ['sabCerrado', 'Aviso si cierra los sábados', '', 'Sábados cerrado'], ['escribe', 'Título del correo y las redes', '', 'Escríbenos']] }]
+        ['horario', 'Título del horario', '', 'Horario'], ['semana', 'Días de la semana', '', 'Lunes a viernes'], ['sabados', 'Sábados', '', 'Sábados'], ['sabCerrado', 'Aviso si cierra los sábados', '', 'Sábados cerrado'], ['domingos', 'Domingos', '', 'Domingos'], ['domCerrado', 'Aviso si cierra los domingos', '', 'Domingos cerrado', 'Los días y las horas se cambian en Días de atención'], ['escribe', 'Título del correo y las redes', '', 'Escríbenos']] }]
   }
 };
 const camposDe = s => TEXTOS[s].grupos.flatMap(g => g.campos);

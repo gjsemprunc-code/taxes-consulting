@@ -374,9 +374,10 @@ Lo que cuenta es dónde se creó la empresa. Una LLC de Florida es una empresa e
   contacto: {
     florida: '+1 (954) 931-8720', texas: '+1 (713) 299-2926', correo: 'cpirela@taxes-consulting.com',
     direccion: '15450 New Barn Rd Ste 200, PMB # 229, Miami Lakes, FL 33014',
-    abre: '8', cierra: '17', sabAbre: '8', sabCierra: '12', cerrados: '',
     instagram: 'https://www.instagram.com/cpirelataxes/', tiktok: 'https://www.tiktok.com/@cpirelataxes'
   },
+  // Días de atención. En «fechas» van solo los días que se salen de lo normal: { '2027-01-03': { abierto: false, nota: 'Viaje' } } o { abierto: true, abre: '9', cierra: '13' }.
+  dias: { abre: '8', cierra: '17', sabado: true, sabAbre: '8', sabCierra: '12', domingo: true, domAbre: '8', domCierra: '12', fechas: {} },
   colores: { principal: '#17424f', acento: '#97594a' }
 };
 
