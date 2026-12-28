@@ -33,3 +33,5 @@
 .pvb b{font-weight:600;color:#7a4134}#marco .site{cursor:pointer}#marco .site :is(h1,h2,h3,p,li,b,span,a,button,img,blockquote,summary,time,label,text):hover:not(:has(:hover)){outline:2.5px dashed #97594a;outline-offset:3px;filter:none}#marco .site input,#marco .site textarea{cursor:pointer}
 .aqui{border-radius:9px;animation:aqui 1.8s}@keyframes aqui{0%,60%{box-shadow:0 0 0 6px #e3cfc5;background:#f3e3dc}}
 @media(max-width:1000px){.side>b{display:none}.side a{min-height:42px}}
+.sube1{background:#fff;border:2px dashed #9db3ba;border-radius:12px;padding:20px;max-width:640px;margin-bottom:20px}.sube1 h2{margin:0}.sube1 p{color:var(--mut)}
+.rev{background:#f3e3dc;border-radius:10px;padding:16px 18px}.rev ul{list-style:disc;padding-left:20px;margin-top:6px}.rev li{padding:2px 0}

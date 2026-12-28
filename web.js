@@ -82,9 +82,9 @@ const diagrama = () => {
 <div><h3>${T('LLC mal administrada')}</h3>${svg(T('El muro de la LLC está roto: las deudas del negocio alcanzan tu patrimonio personal.'), `<path d="M200 24h36v44l-10 8-9-9-17 11z M200 180h36v-38l-13 5-8-10-15 8z" fill="#8fa6ad"/>${flecha(250, '#a02c1c')}`)}
 <ul class="tick no"><li>${T('Pagas gastos personales con la empresa')}</li><li>${T('No hay contrato ni registros')}</li><li>${T('Trámites del estado vencidos')}</li></ul></div><figcaption>${T('Protección de activos: la misma empresa, dos resultados.')}</figcaption></figure>`;
 };
-// Convierte el texto del panel en artículo: "## " subtítulo, "- " lista, "> " nota destacada, "| a | b |" fila de tabla, **negrita**,
+// Convierte el texto del panel en artículo: "## " subtítulo, "- " lista, "> " nota destacada, "| a | b |" fila de tabla, **negrita**, [texto](https://...) enlace,
 // "[whatsapp] texto" botón, "[nota] texto" aviso final, [diagrama-llc].
-const negrita = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+const negrita = t => esc(t).replace(/\[([^\]]+)\]\((https?:\/\/[^\s()]+)\)/g, '<a href="$2">$1</a>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 const celdas = x => x.replace(/^\||\|$/g, '').split('|').map(y => y.trim());
 function rico(t, c) {
   const h = []; let html = '', ul = false, tabla = false; const cierra = () => { if (ul) html += '</ul>'; if (tabla) html += '</tbody></table>'; ul = tabla = false; };
