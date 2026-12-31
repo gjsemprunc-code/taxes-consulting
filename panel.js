@@ -92,7 +92,7 @@ ${x?.abierto ? `<div class="r">${campo(`dias.fechas.${f}`, x, ['abre', 'Abre est
 // Cita acordada fuera de la web. Se guarda al momento, sin pulsar Publicar, y esa hora deja de ofrecerse.
 function formCita(d, h) {
   const libres = horas.map(([n]) => +n).filter(n => !ocupada(d, n)), en = n => h.abierto && n >= +h.abre && n < +h.cierra, op = l => l.map(n => `<option value="${n}">${hora(n)}</option>`).join(''), si = libres.filter(en), no = libres.filter(n => !en(n));
-  return `<form class="form cita" data-f="agregar"><h4>Nueva cita</h4><label for="n-hora">Hora<select id="n-hora" name="hora" required><option value="">Elige una hora libre</option>${si.length ? `<optgroup label="Horas libres">${op(si)}</optgroup>` : ''}${no.length ? `<optgroup label="Fuera de tu horario">${op(no)}</optgroup>` : ''}</select></label><div class="r"><label for="n-nombre">Nombre<input id="n-nombre" name="nombre" required autocomplete="off"></label><label for="n-tel">Teléfono<input id="n-tel" name="tel" type="tel" required autocomplete="off"></label></div><small>Al guardar, esa hora deja de ofrecerse en la web. No hace falta pulsar Publicar.</small><div class="bs"><button class="b go">Guardar cita</button><button type="button" class="b" data-a="noagregar">Cancelar</button></div></form>`;
+  return `<form class="form cita" data-f="agregar"><h4>Nueva cita</h4>${DEMO}<label for="n-hora">Hora<select id="n-hora" name="hora" required><option value="">Elige una hora libre</option>${si.length ? `<optgroup label="Horas libres">${op(si)}</optgroup>` : ''}${no.length ? `<optgroup label="Fuera de tu horario">${op(no)}</optgroup>` : ''}</select></label><div class="r"><label for="n-nombre">Nombre<input id="n-nombre" name="nombre" required autocomplete="off"></label><label for="n-tel">Teléfono<input id="n-tel" name="tel" type="tel" required autocomplete="off"></label></div><small>Al guardar, esa hora deja de ofrecerse en la web. No hace falta pulsar Publicar.</small><div class="bs"><button class="b go">Guardar cita</button><button type="button" class="b" data-a="noagregar">Cancelar</button></div></form>`;
 }
 function agregarCita(v) {
   const d = fecha(pan.dia), h = +v.hora, antes = S.solicitudes; if (ocupada(d, h)) { panel(); return aviso('Esa hora se acaba de ocupar. Elige otra.'); }
@@ -103,8 +103,9 @@ function agregarCita(v) {
 const ponerDia = (f, x) => { recordar(); const l = S.borrador.dias.fechas; if (x) l[f] = x; else delete l[f]; guardar(); panel(); previa(true); $('#ficha .b')?.focus({ preventScroll: true }); };
 const abierto = n => ({ abierto: true, ...(+n.cierra > +n.abre ? { abre: n.abre, cierra: n.cierra } : { abre: '8', cierra: '12' }) });
 function verDia(f) { if (pan.dia !== f) pan.agregar = false; pan.dia = f; pan.mes = f.slice(0, 7); panel(); $('#ficha')?.scrollIntoView({ block: 'nearest' }); $(`.cd [data-v="${f}"]`)?.focus({ preventScroll: true }); }
-const buzon = () => `<p class="lead2">Llegan aquí los mensajes y las citas de la web. Las tres primeras personas son ejemplos. Si se cancela una cita, elimínala para liberar esa hora. Las que acuerdes por WhatsApp se agregan en <a href="#panel-dias">Días de atención</a>.</p><ul class="inbox">${S.solicitudes.map(l => `<li><div class="h"><b>${esc(l.nombre)}</b>${l.cita ? `<span class="tag">Cita: ${esc(l.cita)}</span>` : ''}${l.idioma === 'en' ? '<span class="tag">Escribió en inglés</span>' : ''}${l.origen === 'whatsapp' ? '<span class="tag">Por WhatsApp</span>' : ''}<span>${esc(l.hace)}</span></div><p>${esc(l.texto)}</p><p>${tel(l.tel)}${l.correo ? ` &nbsp; <a href="mailto:${esc(l.correo)}">${esc(l.correo)}</a>` : ''}</p><div class="f"><select id="l-${esc(l.id)}" data-lead="${esc(l.id)}" aria-label="Estado de ${esc(l.nombre)}">${['Nueva', 'Contactada', 'Cerrada'].map(e => `<option${e === l.estado ? ' selected' : ''}>${e}</option>`).join('')}</select><a class="b" href="https://wa.me/${marcar(l.tel)}">WhatsApp</a><button class="b bad" data-a="borrarsol" data-v="${esc(l.id)}">Eliminar</button></div></li>`).join('')}</ul>`;
-const suscritos = () => `<p class="lead2">Personas que se apuntaron en la web. En la versión final se conectan con el servicio que envía los correos.</p>${S.suscritos.length ? `<ul class="rows">${S.suscritos.map((x, i) => `<li><span class="n">${esc(x.correo)}<small>${esc(x.t)}${x.idioma === 'en' ? ', en inglés' : ''}</small></span><button class="mv" style="width:auto;padding:0 16px;font-size:15px" data-a="baja" data-n="${i}">Dar de baja</button></li>`).join('')}</ul><button class="b" data-a="csv">Descargar para Excel (CSV)</button>` : '<p>Todavía no hay suscripciones. Prueba el formulario del blog y aparecerá aquí.</p>'}`;
+const DEMO = '<p class="demo" role="note"><b>Versión de muestra, sin contraseña.</b> No escribas datos reales de clientes: usa nombres y teléfonos inventados.</p>';
+const buzon = () => `${DEMO}<p class="lead2">Llegan aquí los mensajes y las citas de la web. Las tres primeras personas son ejemplos. Si se cancela una cita, elimínala para liberar esa hora. Las que acuerdes por WhatsApp se agregan en <a href="#panel-dias">Días de atención</a>.</p><ul class="inbox">${S.solicitudes.map(l => `<li><div class="h"><b>${esc(l.nombre)}</b>${l.cita ? `<span class="tag">Cita: ${esc(l.cita)}</span>` : ''}${l.idioma === 'en' ? '<span class="tag">Escribió en inglés</span>' : ''}${l.origen === 'whatsapp' ? '<span class="tag">Por WhatsApp</span>' : ''}<span>${esc(l.hace)}</span></div><p>${esc(l.texto)}</p><p>${tel(l.tel)}${l.correo ? ` &nbsp; <a href="mailto:${esc(l.correo)}">${esc(l.correo)}</a>` : ''}</p><div class="f"><select id="l-${esc(l.id)}" data-lead="${esc(l.id)}" aria-label="Estado de ${esc(l.nombre)}">${['Nueva', 'Contactada', 'Cerrada'].map(e => `<option${e === l.estado ? ' selected' : ''}>${e}</option>`).join('')}</select><a class="b" href="https://wa.me/${marcar(l.tel)}">WhatsApp</a><button class="b bad" data-a="borrarsol" data-v="${esc(l.id)}">Eliminar</button></div></li>`).join('')}</ul>`;
+const suscritos = () => `${DEMO}<p class="lead2">Personas que se apuntaron en la web. En la versión final se conectan con el servicio que envía los correos.</p>${S.suscritos.length ? `<ul class="rows">${S.suscritos.map((x, i) => `<li><span class="n">${esc(x.correo)}<small>${esc(x.t)}${x.idioma === 'en' ? ', en inglés' : ''}</small></span><button class="mv" style="width:auto;padding:0 16px;font-size:15px" data-a="baja" data-n="${i}">Dar de baja</button></li>`).join('')}</ul><button class="b" data-a="csv">Descargar para Excel (CSV)</button>` : '<p>Todavía no hay suscripciones. Prueba el formulario del blog y aparecerá aquí.</p>'}`;
 const resumen = () => `<div class="stat"><a href="#panel-solicitudes"><b>${nuevas()}</b>solicitudes nuevas</a><a href="#panel-blog"><b>${S.borrador.blog.filter(x => !x.visible).length}</b>artículos en borrador</a><a href="#panel-suscritos"><b>${S.suscritos.length}</b>suscriptores del boletín</a></div>
 <h2>Accesos rápidos</h2><ul class="rows">${[['fotos', 'Cambiar una foto', 'Todas las fotos de la web, en un solo sitio.'], ['portada', 'Cambiar la portada', 'Título, textos, foto y cifras.'], ['blog', 'Terminar un artículo', 'Hay borradores que todavía no se ven en la web.'], ['servicios', 'Editar un servicio', 'Foto, pasos, documentos y preguntas.'], ['fechas', 'Actualizar las fechas fiscales', 'Las próximas cinco aparecen en la portada.'], ['dias', 'Abrir o cerrar días de atención', 'Horario, fines de semana y vacaciones.'], ['contacto', 'Revisar teléfonos y correo', 'Un solo cambio actualiza toda la web.']].map(([h, a, b]) => `<li><a class="n" style="text-decoration:none" href="#panel-${h}">${a}<small>${b}</small></a></li>`).join('')}</ul>`;
 const versiones = () => S.versiones.length ? `<p class="lead2">Restaurar carga la versión como borrador. La web cambia cuando pulses Publicar.</p><ul class="rows">${S.versiones.map((v, i) => `<li><span class="n">${esc(v.t)}<small>${i ? '' : 'Es la que se ve ahora en la web'}</small></span><button class="mv" style="width:auto;padding:0 16px;font-size:15px" data-a="restaurar" data-n="${i}">Restaurar</button></li>`).join('')}</ul><button class="b" data-a="original">Volver al contenido inicial</button>` : '<p class="lead2">Todavía no has publicado cambios. Edita algo, pulsa Publicar y aparecerá aquí.</p>';
@@ -129,14 +130,15 @@ ${cuerpo ? `<div class="body">${cuerpo()}</div>` : `<div class="split"><div clas
 }
 
 function ruta() {
-  let h = decodeURIComponent(location.hash.slice(1)) || 'inicio';
-  if ('panel' in document.body.dataset) { const s = h.slice(6); pan.sec = SEC[s] ? s : 'resumen'; pan.g = 0; pan.ver = false; scrollTo(0, 0); return panel(true); }
+  let h = location.hash.slice(1) || 'inicio'; try { h = decodeURIComponent(h); } catch { } // un enlace mal escrito lleva a Inicio
+  if ('panel' in document.body.dataset) { const s = h.slice(6); pan.sec = tiene(SEC, s) ? s : 'resumen'; pan.g = 0; pan.ver = false; scrollTo(0, 0); return panel(true); }
   if (h === 'cita') { if (!$('#app>.site #cita')) web('inicio'); $('#cita').scrollIntoView(); return; }
   web(esPagina(h) ? h : 'inicio'); scrollTo({ top: 0, behavior: 'instant' });
 }
 function web(p) { web.p = p; document.documentElement.lang = idioma; const c = pub(), id = p.slice(p.indexOf('-') + 1); document.title = (p.startsWith('post-') ? buscar(c.blog, id)?.titulo ?? T('Artículo no disponible') : p.startsWith('servicio-') ? buscar(c.servicios, id)?.nombre ?? T('Servicio no disponible') : p === 'lista' ? c.lista.titulo : crudo('general', 'm' + (PAGS.find(x => x[0] === p)?.[1] ?? 'Inicio'), 'fijo')) + ' | ' + crudo('general', 'pestana', 'fijo'); $('#app').innerHTML = sitio(S.publicado, p) + (wa(S.publicado) ? `<a class="btn wa" href="${wa(S.publicado)}">${X('general', 'waFlota')}</a>` : ''); }
+const reponer = l => { for (const [i, v] of l) { const e = document.getElementById(i); if (e) e.value = v; } }; // devuelve lo escrito tras redibujar
 const cambiar = (sel, html) => { const e = $(sel); if (e) e.outerHTML = html; };
-function rehacerAgenda() { const v = [...document.querySelectorAll('#cita input')].map(e => [e.id, e.value]); cambiar('#app #cita', agenda(pub())); for (const [i, x] of v) { const e = document.getElementById(i); if (e) e.value = x; } }
+function rehacerAgenda() { const v = [...document.querySelectorAll('#cita input')].map(e => [e.id, e.value]); cambiar('#app #cita', agenda(pub())); reponer(v); }
 
 const ponerFoto = (p, v) => { poner(p, v); if (RECORTE[p.replace(/\.\d+/, '')]) { const [x, y] = posDe(v); poner(p + 'X', String(x)); poner(p + 'Y', String(y)); } };
 const poner = (p, v) => { const k = p.split('.'), u = k.pop(); k.reduce((x, y) => x[y], S.borrador)[u] = v; };
@@ -185,12 +187,12 @@ const ACC = {
   usarfoto(b) { recordar(); ponerFoto(b.dataset.p2, b.dataset.v); pan.fotos = b.dataset.v ? b.dataset.p2 : ''; guardar(); panel(); },
   idioma(b) { // cambia el idioma sin recargar: conserva la página, la posición y lo escrito
     idioma = b.dataset.v; ui.cat = ''; try { localStorage.setItem('cpirela-idioma', idioma); } catch { } const f = formularios(), y = scrollY, u = new URL(location.href); u.searchParams.set('lang', idioma); history.replaceState(null, '', u);
-    web(web.p); for (const [i, v] of f) { const e = document.getElementById(i); if (e) e.value = v; } scrollTo({ top: y, behavior: 'instant' }); $(`.idi [data-v="${idioma}"]`).focus({ preventScroll: true });
+    web(web.p); reponer(f); scrollTo({ top: y, behavior: 'instant' }); $(`.idi [data-v="${idioma}"]`).focus({ preventScroll: true });
   },
   menu(b) { const o = b.closest('.top').classList.toggle('open'); b.setAttribute('aria-expanded', o); },
   servicio(b, n) { ui.servicio = n; cambiar('#app #v-servicios', servicios(pub())); $(`.tabs [data-n="${n}"]`).focus({ preventScroll: true }); },
   dia(b) { ui.dia = b.dataset.v; ui.hora = null; rehacerAgenda(); $(`.days [data-v="${ui.dia}"]`)?.focus({ preventScroll: true }); },
-  hora(b, n) { ui.hora = n; rehacerAgenda(); $(`.hours [data-n="${n}"]`)?.focus({ preventScroll: true }); },
+  hora(b, n) { ui.hora = n; ui.dia = $('#cita form').dataset.dia; rehacerAgenda(); $(`.hours [data-n="${n}"]`)?.focus({ preventScroll: true }); },
   otra() { ui.hecho = null; ui.hora = null; rehacerAgenda(); },
   agregar() { pan.agregar = true; panel(); $('.cita').scrollIntoView({ block: 'nearest' }); $('#n-hora').focus({ preventScroll: true }); },
   noagregar() { for (const e of document.querySelectorAll('.cita [name]')) e.value = ''; pan.agregar = false; panel(); $('#ficha [data-a=agregar]').focus({ preventScroll: true }); },
@@ -295,7 +297,8 @@ async function subirBlog(archivo, id) {
 }
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target, v = Object.fromEntries(new FormData(f)), cita = f.dataset.f === 'cita';
-  if (f.dataset.f === 'boletin') { if (!S.suscritos.some(x => x.correo.toLowerCase() === v.correo.toLowerCase())) S.suscritos.unshift({ correo: v.correo, idioma, t: new Date().toLocaleDateString('es', { dateStyle: 'long' }) }); guardar(); f.reset(); return aviso(T('Correo apuntado. Es una versión de muestra: no se enviará nada.')); }
+  const antes = { solicitudes: [...S.solicitudes], suscritos: [...S.suscritos] }, falla = () => { if (guardar()) return false; Object.assign(S, antes); aviso(T('No se pudo guardar en este navegador. Escríbenos por WhatsApp.')); return true; };
+  if (f.dataset.f === 'boletin') { if (!S.suscritos.some(x => x.correo.toLowerCase() === v.correo.toLowerCase())) S.suscritos.unshift({ correo: v.correo, idioma, t: new Date().toLocaleDateString('es', { dateStyle: 'long' }) }); if (falla()) return; f.reset(); return aviso(T('Correo apuntado. Es una versión de muestra: no se enviará nada.')); }
   const mal = (n, t) => { const e = f.elements[n]; e.setCustomValidity(t); e.reportValidity(); e.addEventListener('input', () => e.setCustomValidity(''), { once: true }); };
   for (const k in v) v[k] = v[k].trim();
   if (v.nombre.length < 2) return mal('nombre', T('Escribe tu nombre.'));
@@ -304,23 +307,32 @@ document.addEventListener('submit', e => {
   if (f.dataset.f === 'agregar') return agregarCita(v);
   if (!cita && v.texto.length < 5) return mal('texto', T('Escribe tu mensaje.'));
   if (cita && !f.dataset.c) return aviso(T('Elige una hora para tu cita.'));
-  if (cita && ocupada(fecha(f.dataset.dia), ui.hora)) { ui.hora = null; rehacerAgenda(); return aviso(T('Esa hora se acaba de ocupar. Elige otra.')); }
-  S.solicitudes.unshift({ id: 'l' + Date.now().toString(36), nombre: v.nombre, correo: v.correo, tel: v.tel, texto: cita ? 'Reservó una consulta gratuita de 30 minutos.' : v.texto, cita: cita ? f.dataset.c : null, ...(cita ? { dia: f.dataset.dia, hora: ui.hora } : {}), estado: 'Nueva', hace: 'Ahora', idioma }); guardar();
+  if (cita && !dias(pub()).find(x => x.f === f.dataset.dia)?.h.includes(ui.hora)) { ui.hora = null; rehacerAgenda(); return aviso(T('Esa hora ya no está disponible. Elige otra.')); } // ocupada, cerrada o de un día que ya pasó
+  S.solicitudes.unshift({ id: 'l' + Date.now().toString(36), nombre: v.nombre, correo: v.correo, tel: v.tel, texto: cita ? 'Reservó una consulta gratuita de 30 minutos.' : v.texto, cita: cita ? f.dataset.c : null, ...(cita ? { dia: f.dataset.dia, hora: ui.hora } : {}), estado: 'Nueva', hace: 'Ahora', idioma }); if (falla()) return;
   if (cita) { ui.hecho = [f.dataset.dia, ui.hora]; ui.hora = null; rehacerAgenda(); } else { f.reset(); aviso(T('Versión de muestra: el mensaje no se ha enviado.')); }
 });
 // La web y el panel son páginas distintas: si están abiertas a la vez, se mantienen al día.
 addEventListener('storage', e => {
-  if (e.key !== LLAVE || !e.newValue) return; const web0 = JSON.stringify(S.publicado), sol0 = JSON.stringify(S.solicitudes); S = JSON.parse(e.newValue); conIngles(S.borrador); conIngles(S.publicado);
-  if ('panel' in document.body.dataset) { if (document.activeElement?.dataset.p) estado(); else panel(); } else if (JSON.stringify(S.publicado) !== web0) { const y = scrollY; web(web.p); scrollTo(0, y); } else if (JSON.stringify(S.solicitudes) !== sol0 && !ui.hecho && $('#app #cita')) { // otra cita ocupó una hora
-    const d = $('#cita form')?.dataset.dia, quita = ui.hora != null && d && ocupada(fecha(d), ui.hora); if (quita) ui.hora = null; rehacerAgenda(); if (quita) aviso(T('Esa hora se acaba de ocupar. Elige otra.')); }
+  const g = e.key === LLAVE && cargar(e.newValue); if (!g) return; const web0 = JSON.stringify(S.publicado), sol0 = JSON.stringify(S.solicitudes), hora0 = ui.hora; S = g;
+  if ('panel' in document.body.dataset) { if (document.activeElement?.dataset.p) estado(); else panel(); } else if (JSON.stringify(S.publicado) !== web0) { const y = scrollY, f = formularios(); web(web.p); reponer(f); scrollTo(0, y); if (hora0 != null && ui.hora == null) aviso(T('Esa hora ya no está disponible. Elige otra.')); } else if (JSON.stringify(S.solicitudes) !== sol0 && !ui.hecho && $('#app #cita')) { // otra cita ocupó una hora
+    rehacerAgenda(); if (hora0 != null && ui.hora == null) aviso(T('Esa hora se acaba de ocupar. Elige otra.')); }
 });
 addEventListener('hashchange', ruta); let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(previa, 150); });
 const formularios = () => [...document.querySelectorAll('.site form input,.site form textarea')].filter(e => e.id && e.value).map(e => [e.id, e.value]);
 window.claude?.hot?.snapshot?.(() => ({ S, ui, sel: pan.sel, f: formularios() }));
+// Lee lo guardado en el navegador. Si está dañado o incompleto devuelve null y se sigue con el contenido inicial.
+function cargar(t) {
+  try {
+    const g = JSON.parse(t), es = o => o && typeof o === 'object' && !Array.isArray(o), bien = c => es(c) && es(c.lista) && es(c.contacto) && Object.keys(INICIAL).every(k => Array.isArray(INICIAL[k]) === Array.isArray(c[k]));
+    if (!es(g) || !bien(g.borrador) || !bien(g.publicado)) return null; const l = k => Array.isArray(g[k]) ? g[k] : [];
+    const r = { ...g, versiones: l('versiones').filter(v => bien(v?.c)), solicitudes: l('solicitudes'), suscritos: l('suscritos'), fotos: es(g.fotos) ? g.fotos : {} };
+    for (const c of [r.borrador, r.publicado, ...r.versiones.map(v => v.c)]) conIngles(c); return r;
+  } catch { return null; }
+}
 function arrancar(d) {
-  try { const g = JSON.parse(localStorage.getItem(LLAVE)); if (g?.borrador?.lista) { S = g; for (const c of [S.borrador, S.publicado, ...S.versiones.map(v => v.c)]) conIngles(c); const usa = JSON.stringify([S.borrador, S.publicado, S.versiones]); for (const k in S.fotos) if (!usa.includes('foto:' + k)) delete S.fotos[k]; } localStorage.removeItem('cpirela-prototipo-1'); } catch { }
+  try { const g = cargar(localStorage.getItem(LLAVE)); if (g) { S = g; const usa = JSON.stringify([S.borrador, S.publicado, S.versiones]); for (const k in S.fotos) if (!usa.includes('foto:' + k)) delete S.fotos[k]; } localStorage.removeItem('cpirela-prototipo-1'); } catch { }
   if (d?.S) { S = d.S; for (const c of [S.borrador, S.publicado, ...S.versiones.map(v => v.c)]) conIngles(c); Object.assign(ui, d.ui); pan.sel = d.sel || {}; }
   if (!('panel' in document.body.dataset)) { let l = new URLSearchParams(location.search).get('lang'); try { l ||= localStorage.getItem('cpirela-idioma'); } catch { } if (l === 'en') idioma = 'en'; } // sin elección previa, español
-  ruta(); for (const [i, v] of d?.f || []) { const e = document.getElementById(i); if (e) e.value = v; }
+  ruta(); reponer(d?.f || []);
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(arrancar) : arrancar(window.claude?.hot?.data);
