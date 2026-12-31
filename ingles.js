@@ -572,6 +572,8 @@ const UI_EN = {
   'Escribe un teléfono con código de área, por ejemplo 954 555 0100.': 'Enter a phone number with area code, for example 954 555 0100.',
   'Escribe tu mensaje.': 'Write your message.',
   'Elige una hora para tu cita.': 'Choose a time for your appointment.',
+  'No se pudo guardar en este navegador. Escríbenos por WhatsApp.': 'We could not save this in your browser. Please message us on WhatsApp.',
+  'Esa hora ya no está disponible. Elige otra.': 'That time is no longer available. Please choose another.',
   'Esa hora se acaba de ocupar. Elige otra.': 'That time was just taken. Please choose another.',
   'Versión de muestra: el mensaje no se ha enviado.': 'Sample version: the message has not been sent.'
 };

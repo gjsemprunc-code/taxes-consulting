@@ -4,6 +4,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const LLAVE = 'cpirela-prototipo-2';
 let S = { borrador: copia(INICIAL), publicado: copia(INICIAL), versiones: [], solicitudes: copia(SOLICITUDES), suscritos: [], fotos: {} };
 const ui = { servicio: 0, dia: '', hora: null, hecho: null, cat: '', todo: false }; // todo: la vista previa del panel también muestra borradores
+const tiene = (o, k) => Object.hasOwn(o, k); // «k in o» también acepta nombres internos como «constructor»
 const guardar = () => { const g = () => localStorage.setItem(LLAVE, JSON.stringify(S)); try { g(); return true; } catch { } try { soltarFotos(); g(); return true; } catch { aviso('No queda espacio en este navegador para guardar más fotos.'); return false; } };
 // Quita las fotos que ya no usa ni el contenido, ni las versiones, ni Deshacer.
 const soltarFotos = () => { const usa = JSON.stringify([S.borrador, S.publicado, S.versiones, typeof pan === 'object' ? pan.deshacer : '']); for (const k in S.fotos) if (!usa.includes('foto:' + k)) delete S.fotos[k]; };
@@ -20,7 +21,7 @@ let idioma = 'es';
 const crudo = (s, k, t) => { const o = (ui.todo ? S.borrador : S.publicado)[s], es = String(o[k] ?? '').trim(), ini = INICIAL[s]; return es ? idioma === 'en' && String(o.en?.[k] ?? '').trim() || es : t === 'fijo' ? idioma === 'en' && ini.en[k] || ini[k] : ''; };
 const tipoDe = (s, k) => camposDe(s).find(x => x[0] === k)[2];
 const X = (s, k) => esc(crudo(s, k, tipoDe(s, k)));
-const T = (s, v = {}) => s in TX ? esc(crudo(...TX[s])) : (idioma === 'en' && UI_EN[s] || s).replace(/\{(\w)\}/g, (_, k) => v[k] ?? '');
+const T = (s, v = {}) => tiene(TX, s) ? esc(crudo(...TX[s])) : (idioma === 'en' && tiene(UI_EN, s) && UI_EN[s] || s).replace(/\{(\w)\}/g, (_, k) => v[k] ?? '');
 const mezcla = x => { const r = { ...x }; for (const k in x.en) if (String(x.en[k]).trim()) r[k] = x.en[k]; return r; };
 const trad = c => idioma === 'es' ? c : Object.fromEntries(Object.entries(c).map(([k, v]) => [k, Array.isArray(v) ? v.map(mezcla) : mezcla(v)]));
 const pub = () => trad(S.publicado);
@@ -184,8 +185,9 @@ function dias(c) { // cuatro semanas completas, de lunes a domingo
   return r;
 }
 function agenda(c) {
-  const l = dias(c), dia = l.find(x => x.f === ui.dia && !x.no) || l.find(x => !x.no), m = x => fmt(x.d, { month: 'long' }), corto = d => fmt(d, { day: 'numeric', month: 'long' }), largo = d => fmt(d, { weekday: 'long', day: 'numeric', month: 'long' });
-  const nombre = x => idioma === 'es' || x in UI_EN ? T(x) : T('Cerrado'), k = c.dias; // los días que añade Cristina solo tienen nombre en español
+  const l = dias(c), dia = l.find(x => x.f === ui.dia && !x.no) || l.find(x => !x.no); if (ui.hora != null && (dia?.f !== ui.dia || !dia.h.includes(ui.hora))) ui.hora = null; // la hora elegida nunca pasa a otro día
+  const m = x => fmt(x.d, { month: 'long' }), corto = d => fmt(d, { day: 'numeric', month: 'long' }), largo = d => fmt(d, { weekday: 'long', day: 'numeric', month: 'long' });
+  const nombre = x => idioma === 'es' ? x : tiene(UI_EN, x) ? UI_EN[x] : T('Cerrado'), k = c.dias; // los días que añade Cristina solo tienen nombre en español
   const cierres = []; for (const x of l) if (x.cerrado) { const t = nombre(x.cerrado), u = cierres.at(-1); if (u && u.t === t && (x.d - u.b) / 864e5 < 1.5) u.b = x.d; else cierres.push({ t, a: x.d, b: x.d }); }
   const cerrados = cierres.map(x => (x.a === x.b ? corto(x.a) : T('{a} a {b}', { a: corto(x.a), b: corto(x.b) })) + (x.t === T('Cerrado') ? '' : ` (${esc(x.t)})`)).join(', ');
   const semana = +k.cierra > +k.abre ? T(k.sabado && k.domingo ? 'Citas de lunes a domingo.' : k.sabado ? 'Citas de lunes a sábado.' : k.domingo ? 'Citas de lunes a viernes y domingos.' : 'Citas de lunes a viernes.') : '';
@@ -198,17 +200,17 @@ function agenda(c) {
 const pie = c => { const k = c.contacto, h = c.dias, de = (a, b) => T('{a} a {b}', { a: hora(+a), b: hora(+b) }); return `<footer class="band foot" id="v-contacto"><div class="in"><div><p class="serif">${X('general', 'empresa')}</p><p>${esc(k.direccion)}</p></div><div>${[['tel1', k.florida], ['tel2', k.texas]].filter(x => digitos(x[1])).map(([n, t]) => `<b>${X('general', n)}</b>${tel(t)}`).join('<br><br>')}</div><div><b>${T('Horario')}</b>${T('Lunes a viernes')}<br>${+h.cierra > +h.abre ? de(h.abre, h.cierra) : T('Cerrado')}<br>${h.sabado && +h.sabCierra > +h.sabAbre ? `${T('Sábados')}<br>${de(h.sabAbre, h.sabCierra)}` : T('Sábados cerrado')}<br>${h.domingo && +h.domCierra > +h.domAbre ? `${T('Domingos')}<br>${de(h.domAbre, h.domCierra)}` : T('Domingos cerrado')}</div><div><b>${T('Escríbenos')}</b>${[k.correo.trim() && `<a href="mailto:${esc(k.correo.trim())}">${esc(k.correo)}</a>`, ...[['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['facebook', 'Facebook'], ['youtube', 'YouTube']].map(([r, n]) => enlace(k[r]) && `<a href="${enlace(k[r])}">${n}</a>`)].filter(Boolean).join('<br>')}</div><p class="legal">© ${new Date().getFullYear()} ${X('general', 'legal')}. ${T('Versión de muestra en revisión.')}</p></div></footer>`; };
 
 const cab = (t, l) => `<section class="band path cab"><div class="in"><h1>${t}</h1><p class="lead">${l}</p></div></section>`;
-const valores = t => `<div class="values">${partes(t).map(([a, b]) => `<div><h3>${esc(a)}</h3><p>${esc(b)}</p></div>`).join('')}</div>`;
+const valores = (t, h = 'h3') => `<div class="values">${partes(t).map(([a, b]) => `<div><${h}>${esc(a)}</${h}><p>${esc(b)}</p></div>`).join('')}</div>`;
 const CUERPO = {
   inicio: c => heroe(c) + situaciones(c) + servicios(c) + camino(c) + fechas(c) + cristina(c) + blogInicio(c) + preguntas(c) + recibe(c) + agenda(c),
   servicios: c => cab(X('paginas', 'servTitulo'), T('Servicios contables integrales para empresarios, emprendedores y particulares en Estados Unidos.')) + `<section class="band"><ul class="in list">${visibles(c.servicios).map(s => `<li>${foto(s.foto, '', 'sube', s) || '<div></div>'}<div><h2><a href="#servicio-${esc(s.id)}">${esc(s.nombre)}</a></h2><p class="lead">${esc(s.resumen)}</p>${puntos(s.puntos, 4)}<a class="btn line" href="#servicio-${esc(s.id)}">${T('Ver pasos y documentos')}</a></div></li>`).join('')}</ul></section>` + recibe(c) + agenda(c),
   nosotros: c => `<section class="nos"><div class="in"><div class="t"><h1>${T('Simplificamos tus procesos contables')}</h1><p class="lead">${T('Te ayudamos a alcanzar tus metas con eficiencia, precisión y tranquilidad.')}</p><a class="btn" href="#cita">${T('Hablar con Cristina')}</a></div>${url(c.nosotros.foto) ? `<img src="${url(c.nosotros.foto)}" alt="${esc(c.nosotros.fotoAlt)}">` : ''}</div></section>
-<section class="band" id="v-mision"><div class="in mision">${foto(c.nosotros.misionFoto, '', 'sube', c.nosotros, 'misionFoto')}${valores(c.nosotros.mision)}</div></section><section class="band" id="v-valores" style="padding-top:0"><div class="in"><h2>${T('Cómo trabajamos contigo')}</h2><div style="height:36px"></div>${valores(c.nosotros.valores)}</div></section>` + cristina(c) + agenda(c),
+<section class="band" id="v-mision"><div class="in mision">${foto(c.nosotros.misionFoto, '', 'sube', c.nosotros, 'misionFoto')}${valores(c.nosotros.mision, 'h2')}</div></section><section class="band" id="v-valores" style="padding-top:0"><div class="in"><h2>${T('Cómo trabajamos contigo')}</h2><div style="height:36px"></div>${valores(c.nosotros.valores)}</div></section>` + cristina(c) + agenda(c),
   blog: c => cab(X('paginas', 'blogTitulo'), T('Guías para declarar, abrir y mantener tu empresa.')) + listaBlog(c) + recibe(c),
   lista: paginaLista,
   contacto: c => cab(T('Contáctanos'), T('Nos encanta saber de ti. Escríbenos o reserva una hora.')) + `<section class="band"><div class="in two"><div><h2>${T('Déjanos tu mensaje')}</h2><p class="lead">${T('No incluyas tu número de Seguro Social ni documentos fiscales en este formulario.')}</p><p class="note" style="margin-top:14px">${T('Versión de muestra: los mensajes todavía no se envían.')}</p></div><form class="fields" data-f="mensaje"><label>${T('Nombre')}<input id="m-nombre" name="nombre" required autocomplete="name"></label><label>${T('Teléfono')}<input id="m-tel" name="tel" type="tel" required autocomplete="tel"></label><label class="wide">${T('Correo')}<input id="m-correo" name="correo" type="email" required autocomplete="email"></label><label class="wide">${T('Mensaje')}<textarea id="m-texto" name="texto" rows="5" required></textarea></label><button class="btn wide">${T('Enviar mensaje')}</button></form></div></section>` + agenda(c)
 };
 const marca = c => `--deep:${/^#[0-9a-f]{6}$/i.test(c.colores.principal) ? c.colores.principal : '#17424f'};--rust:${/^#[0-9a-f]{6}$/i.test(c.colores.acento) ? c.colores.acento : '#97594a'}`;
 const DETALLE = { post: ['blog', articulo], servicio: ['servicios', servicio] };
-const esPagina = p => p in CUERPO || p.split('-')[0] in DETALLE;
-function sitio(c, p) { c = trad(c); const i = p.indexOf('-'), d = !(p in CUERPO) && DETALLE[p.slice(0, i)]; return `<div class="site" lang="${idioma}" style="${marca(c)}">${cabecera(c, d ? d[0] : p)}<main>${d ? d[1](c, p.slice(i + 1)) : CUERPO[p](c)}</main>${pie(c)}</div>`; }
+const esPagina = p => tiene(CUERPO, p) || p.includes('-') && tiene(DETALLE, p.split('-')[0]);
+function sitio(c, p) { c = trad(c); const i = p.indexOf('-'), d = !tiene(CUERPO, p) && DETALLE[p.slice(0, i)]; return `<div class="site" lang="${idioma}" style="${marca(c)}">${cabecera(c, d ? d[0] : p)}<main>${d ? d[1](c, p.slice(i + 1)) : CUERPO[p](c)}</main>${pie(c)}</div>`; }
