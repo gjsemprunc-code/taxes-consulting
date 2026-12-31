@@ -159,7 +159,8 @@ function festivos(a) {
 }
 // La cita se guarda siempre en español, que es como la lee Cristina en el panel.
 const claveCita = (d, h) => d.toLocaleDateString('es', { day: 'numeric', month: 'long' }) + ', ' + hora(h);
-const ocupadas = () => S.solicitudes.filter(x => x.cita).map(x => x.cita);
+// Las citas guardadas antes de tener «dia» y «hora» se reconocen por su texto.
+const ocupada = (d, h) => S.solicitudes.some(x => x.cita && (x.dia ? x.dia === iso(d) && +x.hora === h : x.cita === claveCita(d, h)));
 const manana = () => { const d = fecha(new Date().toLocaleDateString('sv', { timeZone: 'America/New_York' })); d.setDate(d.getDate() + 1); return d; }; // con la fecha de Florida
 const festivo = d => festivos(d.getFullYear())[iso(d)] || festivos(d.getFullYear() + 1)[iso(d)] || '';
 // Horario de un día sin contar los cambios hechos en el calendario.
@@ -173,11 +174,11 @@ function horario(k, d) {
   return x.abierto ? { ...n, abre: x.abre, cierra: x.cierra, abierto: +x.cierra > +x.abre, motivo: +x.cierra > +x.abre ? '' : 'Cerrado', cambio: true } : { ...n, abierto: false, motivo: x.nota.trim() || 'Cerrado', cambio: true };
 }
 function dias(c) { // cuatro semanas completas, de lunes a domingo
-  const m = manana(), d = new Date(m), ocup = ocupadas(), r = []; d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+  const m = manana(), d = new Date(m), r = []; d.setDate(d.getDate() - (d.getDay() + 6) % 7);
   const resto = Array.from({ length: 7 }, (_, i) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + i)).filter(x => x >= m); if (!resto.some(x => horario(c.dias, x).abierto)) d.setDate(d.getDate() + 7); // esta semana ya no quedan días
   for (let i = 0; i < 28; i++, d.setDate(d.getDate() + 1)) {
     const k = horario(c.dias, d), x = { f: iso(d), d: new Date(d), h: [], no: d < m ? 'Ya no disponible' : k.motivo };
-    if (!x.no) { for (let h = +k.abre; h < +k.cierra; h++) if (!ocup.includes(claveCita(x.d, h))) x.h.push(h); if (!x.h.length) x.no = 'Completo'; }
+    if (!x.no) { for (let h = +k.abre; h < +k.cierra; h++) if (!ocupada(x.d, h)) x.h.push(h); if (!x.h.length) x.no = 'Completo'; }
     if (d >= m && k.atiende && !k.abierto) x.cerrado = k.motivo; r.push(x);
   }
   return r;
